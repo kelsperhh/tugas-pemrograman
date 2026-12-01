@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DailyEase — Full 8-Module Web App Logic (HTML/CSS/JS + localStorage)
+   DailyEase — Full 8-Module Web App Logic (CRUD + localStorage + Toasts + Notif)
    ========================================================================== */
 
 (function () {
@@ -52,7 +52,7 @@
     }
   ];
 
-  // ---------- Date & Escape Helpers ----------
+  // ---------- Date, Toast & Escape Helpers ----------
   function getTodayISO(offsetDays = 0) {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -90,6 +90,18 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function showToast(msg) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.remove();
+    }, 2600);
   }
 
   // ---------- Default Seed State ----------
@@ -143,6 +155,7 @@
 
   let state = loadState();
   let currentFoodFilter = 'all';
+  let editContext = null; // { type, id }
 
   function loadState() {
     try {
@@ -187,6 +200,65 @@
     document.querySelectorAll('.app-panel').forEach((panel) => {
       panel.classList.toggle('active', panel.id === `panel-${target}`);
     });
+  }
+
+  // ---------- Live Notifications ----------
+  function getUrgentAlerts() {
+    const alerts = [];
+    state.foods.forEach((f) => {
+      const diff = getDiffDays(f.expiry);
+      if (diff <= 3) {
+        const st = getFoodStatus(diff);
+        alerts.push({
+          text: `${f.name} — ${st.label} (${st.text})`,
+          tab: 'food',
+          badge: st.badge
+        });
+      }
+    });
+    state.maintenances.forEach((m) => {
+      const diff = getDiffDays(m.due);
+      if (diff <= 3) {
+        alerts.push({
+          text: `Perawatan ${m.item} (${m.task}) jatuh tempo`,
+          tab: 'maintenance',
+          badge: diff < 0 ? 'badge-danger' : 'badge-warn'
+        });
+      }
+    });
+    state.pickups.forEach((pk) => {
+      if (pk.status === 'Siap Diambil' || getDiffDays(pk.date) <= 1) {
+        alerts.push({
+          text: `Ambil ${pk.item} di ${pk.location}`,
+          tab: 'pickup',
+          badge: 'badge-primary'
+        });
+      }
+    });
+    return alerts;
+  }
+
+  function renderNotifications() {
+    const alerts = getUrgentAlerts();
+    const countEl = document.getElementById('notifCount');
+    const listEl = document.getElementById('notifList');
+    if (alerts.length > 0) {
+      countEl.textContent = String(alerts.length);
+      countEl.classList.remove('hidden');
+      listEl.innerHTML = alerts
+        .map(
+          (a) => `
+          <button type="button" class="btn btn-secondary btn-sm" style="justify-content:space-between; text-align:left;" data-goto-tab="${a.tab}">
+            <span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(a.text)}</span>
+            <span>→</span>
+          </button>
+        `
+        )
+        .join('');
+    } else {
+      countEl.classList.add('hidden');
+      listEl.innerHTML = '<div style="color:var(--text-light);">Tidak ada pengingat mendesak saat ini.</div>';
+    }
   }
 
   // ---------- Render Functions ----------
@@ -300,6 +372,7 @@
             <span class="badge ${f.st.badge}">${f.st.label} • ${f.st.text}</span>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn btn-outline-primary btn-sm" data-food-consume="${escapeHtml(f.id)}">✓ Dikonsumsi</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-edit-type="food" data-edit-id="${escapeHtml(f.id)}">Ubah</button>
               <button type="button" class="btn btn-secondary btn-sm" data-food-del="${escapeHtml(f.id)}">Hapus</button>
             </div>
           </div>
@@ -331,7 +404,8 @@
             <div class="inventory-item-actions">
               <span class="badge ${badge}">${label}</span>
               <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-outline-primary btn-sm" data-maint-done="${escapeHtml(m.id)}">✓ Selesai Dirawat</button>
+                <button type="button" class="btn btn-outline-primary btn-sm" data-maint-done="${escapeHtml(m.id)}">✓ Selesai</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-edit-type="maintenance" data-edit-id="${escapeHtml(m.id)}">Ubah</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-maint-del="${escapeHtml(m.id)}">Hapus</button>
               </div>
             </div>
@@ -344,9 +418,13 @@
   function renderPackings() {
     const listEl = document.getElementById('packList');
     const checkedCount = state.packings.filter((p) => p.checked).length;
-    document.getElementById('packSummaryBadge').textContent = `${checkedCount}/${state.packings.length} Dikemas`;
+    const total = state.packings.length;
+    const pct = total === 0 ? 0 : Math.round((checkedCount / total) * 100);
 
-    if (state.packings.length === 0) {
+    document.getElementById('packSummaryBadge').textContent = `${checkedCount}/${total} Dikemas (${pct}%)`;
+    document.getElementById('packProgressBar').style.width = `${pct}%`;
+
+    if (total === 0) {
       listEl.innerHTML = '<div class="empty-state">Belum ada barang di daftar bawaan.</div>';
       return;
     }
@@ -431,7 +509,8 @@
           <div class="inventory-item-actions">
             <span class="badge ${pk.status === 'Siap Diambil' ? 'badge-primary' : 'badge-warn'}">${escapeHtml(pk.status)}</span>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-outline-primary btn-sm" data-pickup-done="${escapeHtml(pk.id)}">✓ Sudah Diambil</button>
+              <button type="button" class="btn btn-outline-primary btn-sm" data-pickup-done="${escapeHtml(pk.id)}">✓ Diambil</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-edit-type="pickup" data-edit-id="${escapeHtml(pk.id)}">Ubah</button>
               <button type="button" class="btn btn-secondary btn-sm" data-pickup-del="${escapeHtml(pk.id)}">Hapus</button>
             </div>
           </div>
@@ -457,7 +536,10 @@
             <div class="inventory-item-sub">Beli: ${escapeHtml(pr.buyDate)} • Garansi: ${escapeHtml(pr.warranty || '-')}</div>
             ${pr.notes ? `<div style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;">📝 ${escapeHtml(pr.notes)}</div>` : ''}
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-prof-del="${escapeHtml(pr.id)}">Hapus</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" data-edit-type="profile" data-edit-id="${escapeHtml(pr.id)}">Ubah</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-prof-del="${escapeHtml(pr.id)}">Hapus</button>
+          </div>
         </div>
       `
       )
@@ -488,6 +570,7 @@
 
   function renderAll() {
     saveState();
+    renderNotifications();
     renderDashboard();
     renderFoods();
     renderMaintenances();
@@ -498,21 +581,116 @@
     renderHistory();
   }
 
+  // ---------- Edit Modal (CRUD: Ubah Data) ----------
+  function openEditModal(type, id) {
+    const modal = document.getElementById('editModal');
+    const titleEl = document.getElementById('editModalTitle');
+    const fieldsEl = document.getElementById('editFields');
+    editContext = { type, id };
+
+    if (type === 'food') {
+      const item = state.foods.find((f) => f.id === id);
+      if (!item) return;
+      titleEl.textContent = 'Ubah Data Makanan';
+      fieldsEl.innerHTML = `
+        <div class="form-group">
+          <label for="edFoodName">Nama Makanan</label>
+          <input id="edFoodName" class="form-control" type="text" value="${escapeHtml(item.name)}" required />
+        </div>
+        <div class="form-group">
+          <label for="edFoodCat">Kategori</label>
+          <input id="edFoodCat" class="form-control" type="text" value="${escapeHtml(item.category)}" required />
+        </div>
+        <div class="form-group">
+          <label for="edFoodExp">Tanggal Kedaluwarsa</label>
+          <input id="edFoodExp" class="form-control" type="date" value="${escapeHtml(item.expiry)}" required />
+        </div>
+      `;
+    } else if (type === 'maintenance') {
+      const item = state.maintenances.find((m) => m.id === id);
+      if (!item) return;
+      titleEl.textContent = 'Ubah Jadwal Perawatan';
+      fieldsEl.innerHTML = `
+        <div class="form-group">
+          <label for="edMaintItem">Nama Barang</label>
+          <input id="edMaintItem" class="form-control" type="text" value="${escapeHtml(item.item)}" required />
+        </div>
+        <div class="form-group">
+          <label for="edMaintTask">Jenis Perawatan</label>
+          <input id="edMaintTask" class="form-control" type="text" value="${escapeHtml(item.task)}" required />
+        </div>
+        <div class="form-group">
+          <label for="edMaintDue">Tanggal Tenggat</label>
+          <input id="edMaintDue" class="form-control" type="date" value="${escapeHtml(item.due)}" required />
+        </div>
+      `;
+    } else if (type === 'pickup') {
+      const item = state.pickups.find((p) => p.id === id);
+      if (!item) return;
+      titleEl.textContent = 'Ubah Pengambilan Barang';
+      fieldsEl.innerHTML = `
+        <div class="form-group">
+          <label for="edPickItem">Barang / Dokumen</label>
+          <input id="edPickItem" class="form-control" type="text" value="${escapeHtml(item.item)}" required />
+        </div>
+        <div class="form-group">
+          <label for="edPickLoc">Lokasi</label>
+          <input id="edPickLoc" class="form-control" type="text" value="${escapeHtml(item.location)}" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edPickDate">Tanggal</label>
+            <input id="edPickDate" class="form-control" type="date" value="${escapeHtml(item.date)}" required />
+          </div>
+          <div class="form-group">
+            <label for="edPickStatus">Status</label>
+            <select id="edPickStatus" class="form-control">
+              <option value="Menunggu" ${item.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+              <option value="Siap Diambil" ${item.status === 'Siap Diambil' ? 'selected' : ''}>Siap Diambil</option>
+            </select>
+          </div>
+        </div>
+      `;
+    } else if (type === 'profile') {
+      const item = state.profiles.find((p) => p.id === id);
+      if (!item) return;
+      titleEl.textContent = 'Ubah Profil Barang';
+      fieldsEl.innerHTML = `
+        <div class="form-group">
+          <label for="edProfName">Nama Barang</label>
+          <input id="edProfName" class="form-control" type="text" value="${escapeHtml(item.name)}" required />
+        </div>
+        <div class="form-group">
+          <label for="edProfWarranty">Info Garansi</label>
+          <input id="edProfWarranty" class="form-control" type="text" value="${escapeHtml(item.warranty || '')}" />
+        </div>
+        <div class="form-group">
+          <label for="edProfNotes">Catatan Perawatan</label>
+          <textarea id="edProfNotes" class="form-control" rows="2">${escapeHtml(item.notes || '')}</textarea>
+        </div>
+      `;
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  function closeEditModal() {
+    document.getElementById('editModal').classList.add('hidden');
+    editContext = null;
+  }
+
   // ---------- Initialize Events ----------
   function init() {
-    // Default form dates
     document.getElementById('quickDate').value = getTodayISO(2);
     document.getElementById('foodExpiry').value = getTodayISO(3);
     document.getElementById('maintDue').value = getTodayISO(7);
     document.getElementById('pickupDate').value = getTodayISO(1);
     document.getElementById('profBuyDate').value = getTodayISO(0);
 
-    // Hash routing (e.g. app.html#food)
     if (window.location.hash) {
       switchTab(window.location.hash.replace('#', ''));
     }
 
-    // Tab clicks
     document.querySelectorAll('.app-nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.tab;
@@ -521,10 +699,25 @@
       });
     });
 
-    // Reset all sample data
+    // Notification dropdown toggle
+    const bellBtn = document.getElementById('notifBellBtn');
+    const notifDropdown = document.getElementById('notifDropdown');
+    bellBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = notifDropdown.classList.toggle('hidden');
+      bellBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.notif-wrap')) {
+        notifDropdown.classList.add('hidden');
+        bellBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
     document.getElementById('resetAllBtn').addEventListener('click', () => {
       state = getDefaultState();
       renderAll();
+      showToast('Data contoh berhasil di-reset.');
     });
 
     // Quick Add Form
@@ -547,6 +740,7 @@
       document.getElementById('quickTitle').value = '';
       document.getElementById('quickExtra').value = '';
       renderAll();
+      showToast(`"${title}" berhasil ditambahkan!`);
     });
 
     // Food Form & Filter
@@ -559,6 +753,7 @@
       state.foods.push({ id: 'f-' + Date.now(), name, category, expiry });
       document.getElementById('foodName').value = '';
       renderAll();
+      showToast(`Makanan "${name}" disimpan.`);
     });
 
     document.getElementById('foodFilterBar').addEventListener('click', (e) => {
@@ -582,6 +777,7 @@
       document.getElementById('maintItem').value = '';
       document.getElementById('maintTask').value = '';
       renderAll();
+      showToast(`Jadwal perawatan "${item}" ditambahkan.`);
     });
 
     // Packing Form & Reuse
@@ -593,11 +789,13 @@
       state.packings.push({ id: 'p-' + Date.now(), trip, item, checked: false });
       document.getElementById('packItem').value = '';
       renderAll();
+      showToast(`"${item}" masuk ke Packing Checklist.`);
     });
 
     document.getElementById('reuseChecklistBtn').addEventListener('click', () => {
       state.packings = state.packings.map((p) => ({ ...p, checked: false }));
       renderAll();
+      showToast('Checklist siap digunakan ulang!');
     });
 
     // Product Care Search & Filter
@@ -616,6 +814,7 @@
       document.getElementById('pickupItem').value = '';
       document.getElementById('pickupLocation').value = '';
       renderAll();
+      showToast(`Pengingat ambil "${item}" disimpan.`);
     });
 
     // Profile Form
@@ -632,19 +831,72 @@
       document.getElementById('profWarranty').value = '';
       document.getElementById('profNotes').value = '';
       renderAll();
+      showToast(`Profil barang "${name}" disimpan.`);
     });
 
     // Clear History
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
       state.history = [];
       renderAll();
+      showToast('Riwayat aktivitas dibersihkan.');
     });
 
-    // Global Event Delegation for List Actions
+    // Edit Modal Controls
+    document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
+    document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+    document.getElementById('editForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!editContext) return;
+      const { type, id } = editContext;
+
+      if (type === 'food') {
+        const item = state.foods.find((f) => f.id === id);
+        if (item) {
+          item.name = document.getElementById('edFoodName').value.trim();
+          item.category = document.getElementById('edFoodCat').value.trim();
+          item.expiry = document.getElementById('edFoodExp').value;
+        }
+      } else if (type === 'maintenance') {
+        const item = state.maintenances.find((m) => m.id === id);
+        if (item) {
+          item.item = document.getElementById('edMaintItem').value.trim();
+          item.task = document.getElementById('edMaintTask').value.trim();
+          item.due = document.getElementById('edMaintDue').value;
+        }
+      } else if (type === 'pickup') {
+        const item = state.pickups.find((p) => p.id === id);
+        if (item) {
+          item.item = document.getElementById('edPickItem').value.trim();
+          item.location = document.getElementById('edPickLoc').value.trim();
+          item.date = document.getElementById('edPickDate').value;
+          item.status = document.getElementById('edPickStatus').value;
+        }
+      } else if (type === 'profile') {
+        const item = state.profiles.find((p) => p.id === id);
+        if (item) {
+          item.name = document.getElementById('edProfName').value.trim();
+          item.warranty = document.getElementById('edProfWarranty').value.trim();
+          item.notes = document.getElementById('edProfNotes').value.trim();
+        }
+      }
+
+      closeEditModal();
+      renderAll();
+      showToast('Perubahan berhasil disimpan!');
+    });
+
+    // Global Event Delegation
     document.addEventListener('click', (e) => {
       const gotoBtn = e.target.closest('[data-goto-tab]');
       if (gotoBtn) {
         switchTab(gotoBtn.dataset.gotoTab);
+        notifDropdown.classList.add('hidden');
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-type]');
+      if (editBtn) {
+        openEditModal(editBtn.dataset.editType, editBtn.dataset.editId);
         return;
       }
 
@@ -656,6 +908,7 @@
           addHistory('Food Expiry', `${target.name} dikonsumsi tepat waktu`);
           state.foods = state.foods.filter((f) => f.id !== id);
           renderAll();
+          showToast(`"${target.name}" ditandai dikonsumsi!`);
         }
         return;
       }
@@ -664,6 +917,7 @@
       if (foodDel) {
         state.foods = state.foods.filter((f) => f.id !== foodDel.dataset.foodDel);
         renderAll();
+        showToast('Item makanan dihapus.');
         return;
       }
 
@@ -675,6 +929,7 @@
           addHistory('Maintenance', `${target.item}: ${target.task} selesai`);
           state.maintenances = state.maintenances.filter((m) => m.id !== id);
           renderAll();
+          showToast(`Perawatan "${target.item}" selesai & dicatat ke History!`);
         }
         return;
       }
@@ -683,6 +938,7 @@
       if (maintDel) {
         state.maintenances = state.maintenances.filter((m) => m.id !== maintDel.dataset.maintDel);
         renderAll();
+        showToast('Jadwal perawatan dihapus.');
         return;
       }
 
@@ -690,18 +946,21 @@
       if (packDel) {
         state.packings = state.packings.filter((p) => p.id !== packDel.dataset.packDel);
         renderAll();
+        showToast('Barang bawaan dihapus.');
         return;
       }
 
       const careSave = e.target.closest('[data-care-save]');
       if (careSave) {
         const id = careSave.dataset.careSave;
-        if (state.savedCareIds.includes(id)) {
-          state.savedCareIds = state.savedCareIds.filter((c) => c !== id);
-        } else {
+        const adding = !state.savedCareIds.includes(id);
+        if (adding) {
           state.savedCareIds.push(id);
+        } else {
+          state.savedCareIds = state.savedCareIds.filter((c) => c !== id);
         }
         renderAll();
+        showToast(adding ? 'Panduan disimpan ke favorit!' : 'Panduan dihapus dari favorit.');
         return;
       }
 
@@ -713,6 +972,7 @@
           addHistory('Pickup Reminder', `${target.item} diambil dari ${target.location}`);
           state.pickups = state.pickups.filter((pk) => pk.id !== id);
           renderAll();
+          showToast(`"${target.item}" selesai diambil!`);
         }
         return;
       }
@@ -721,6 +981,7 @@
       if (pickupDel) {
         state.pickups = state.pickups.filter((pk) => pk.id !== pickupDel.dataset.pickupDel);
         renderAll();
+        showToast('Pengingat pengambilan dihapus.');
         return;
       }
 
@@ -728,10 +989,10 @@
       if (profDel) {
         state.profiles = state.profiles.filter((pr) => pr.id !== profDel.dataset.profDel);
         renderAll();
+        showToast('Profil barang dihapus.');
       }
     });
 
-    // Checkbox change for Packing Checklist
     document.addEventListener('change', (e) => {
       if (e.target.matches('input[data-pack-toggle]')) {
         const id = e.target.dataset.packToggle;
