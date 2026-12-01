@@ -9,7 +9,7 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 | No | Nama Proyek | Folder | Live Demo | Status |
 | --- | --- | --- | --- | --- |
 | 1 | **SplitMate** — Pembagi Tagihan Otomatis | [`splitmate/`](./splitmate/) | https://splitmate.deanneisha8.workers.dev | ✅ Selesai |
-| 2 | **PlantPal** — Pengelola Perawatan Tanaman | [`plantpal/`](./plantpal/) | — | ✅ Selesai |
+| 2 | **PlantPal** — Pengelola Perawatan Tanaman | [`plantpal/`](./plantpal/) | https://rough-field-e829.rizkaapril47-8f5.workers.dev | ✅ Selesai |
 | 3 | *Website Kelompok 3* | `website-3/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
 | 4 | **WhatToCook** — Food & Recipe Finder | [`whattocook/`](./whattocook/) | https://whattocook.farahnajla15.workers.dev | ✅ Selesai |
 | 5 | **DailyEase** — Aplikasi Manajemen Kehidupan Pribadi Terpadu | [`dailyease/`](./dailyease/) | https://dailyease.chalistahasya.workers.dev | ✅ Selesai |
