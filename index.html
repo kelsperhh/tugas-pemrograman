@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshRemind — Pengingat Kedaluwarsa Makanan &amp; Stok Kulkas Pintar</title>
+  <meta
+    name="description"
+    content="Catat stok kulkas &amp; lemari dalam hitungan detik. Dapatkan pengingat otomatis H-3 &amp; H-1 sebelum makanan kedaluwarsa agar tidak boros."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand" aria-label="FreshRemind Beranda">
+        <span class="brand-icon" aria-hidden="true">🥬</span>
+        <span>FreshRemind</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="#masalah-solusi">Masalah &amp; Solusi</a>
+        <a href="#demo">Demo Interaktif</a>
+        <a href="#harga">Paket Harga</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#demo" class="btn btn-primary btn-sm">Coba Demo Gratis</a>
+        <button
+          id="navToggle"
+          class="nav-toggle"
+          type="button"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="mobile-menu" aria-label="Menu Seluler">
+      <a href="#masalah-solusi">Masalah &amp; Solusi</a>
+      <a href="#demo">Demo Interaktif</a>
+      <a href="#harga">Paket Harga</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="badge badge-primary">✨ SaaS Anti-Food Waste #1 untuk Anak Kos &amp; Keluarga</span>
+          </div>
+          <h1 class="hero-title">
+            Berhenti Buang Makanan &amp; <span>Uang Belanja</span> ke Tempat Sampah.
+          </h1>
+          <p class="hero-subtitle">
+            Sering kaget lihat susu basi, sayur layu, atau bumbu kedaluwarsa di pojok kulkas?
+            <strong>FreshRemind</strong> mencatat stok makananmu dan mengirim pengingat otomatis
+            <strong>H-3 &amp; H-1</strong> sebelum kedaluwarsa.
+          </p>
+          <div class="hero-ctas">
+            <a href="#demo" class="btn btn-primary">Coba Demo Gratis</a>
+            <a href="#harga" class="btn btn-secondary">Lihat Paket</a>
+          </div>
+          <div class="hero-trust">
+            <span>✅ Tanpa install aplikasi berat</span>
+            <span>✅ Pengingat H-3 &amp; H-1</span>
+            <span>✅ Rekap uang terselamatkan</span>
+          </div>
+        </div>
+
+        <aside class="hero-preview" aria-label="Contoh Tampilan Dashboard FreshRemind">
+          <div class="preview-header">
+            <span class="preview-title">📱 Cuplikan Dashboard Stok</span>
+            <span class="badge badge-safe">Hemat Rp 185rb/bln</span>
+          </div>
+          <div class="preview-list">
+            <div class="preview-item">
+              <div>
+                <div class="preview-item-name">Susu UHT Full Cream</div>
+                <div class="preview-item-meta">Kulkas • Susu &amp; Olahan</div>
+              </div>
+              <span class="badge badge-warn">H-1 • Besok</span>
+            </div>
+            <div class="preview-item">
+              <div>
+                <div class="preview-item-name">Bayam Segar 1 Ikat</div>
+                <div class="preview-item-meta">Kulkas • Sayur &amp; Buah</div>
+              </div>
+              <span class="badge badge-warn">H-2 • Segera Masak</span>
+            </div>
+            <div class="preview-item">
+              <div>
+                <div class="preview-item-name">Telur Ayam 10 Butir</div>
+                <div class="preview-item-meta">Rak Pintu • Protein</div>
+              </div>
+              <span class="badge badge-safe">Aman • 12 Hari</span>
+            </div>
+          </div>
+          <div class="preview-notif">
+            <strong>🔔 Simulasi Pengingat Otomatis:</strong><br />
+            "Hai! <em>Susu UHT Full Cream</em> akan kedaluwarsa besok (H-1). Yuk habiskan hari ini
+            supaya Rp 22.000 tidak terbuang!"
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Problem & Solution Section -->
+    <section id="masalah-solusi" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Kenapa Banyak Yang Boros?</span>
+          <h2>Masalah Klasik Kulkas Kos &amp; Dapur Rumah Tangga</h2>
+          <p>
+            Rata-rata mahasiswa kos dan keluarga membuang ratusan ribu rupiah tiap bulan hanya karena
+            lupa kapan bahan makanan dibeli dan kapan kedaluwarsanya.
+          </p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 24px;">
+          <article class="card card-problem">
+            <h3 class="card-title">😩 Tanpa FreshRemind</h3>
+            <ul class="check-list">
+              <li><span>❌</span><span><strong>Susu, roti, dan sayur basi diam-diam</strong> di bagian belakang kulkas karena tertutup barang baru.</span></li>
+              <li><span>❌</span><span><strong>Beli bahan yang sama dua kali</strong> saat belanja karena lupa masih punya stok di lemari kos.</span></li>
+              <li><span>❌</span><span><strong>Uang bulanan cepat habis</strong> gara-gara makanan yang dibeli ujung-ujungnya masuk tempat sampah.</span></li>
+              <li><span>❌</span><span><strong>Bingung harus masak apa duluan</strong> sebelum bahan makanan rusak.</span></li>
+            </ul>
+          </article>
+
+          <article class="card card-solution">
+            <h3 class="card-title">🌿 Dengan FreshRemind</h3>
+            <ul class="check-list">
+              <li><span>✅</span><span><strong>Status warna instan</strong> (Aman, Hampir Kedaluwarsa, Kedaluwarsa) langsung terlihat saat buka dashboard.</span></li>
+              <li><span>✅</span><span><strong>Pengingat otomatis H-3 &amp; H-1</strong> memberi waktu cukup untuk mengolah atau menghabiskan stok.</span></li>
+              <li><span>✅</span><span><strong>Rekap penghematan nyata</strong> setiap kali kamu menandai bahan berhasil dikonsumsi tepat waktu.</span></li>
+              <li><span>✅</span><span><strong>Ringan &amp; mobile-first</strong>, langsung bisa dipakai dari browser HP tanpa ribet.</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="feature-icon" aria-hidden="true">⚡</div>
+            <h3 class="card-title">Catat Dalam 10 Detik</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+              Masukkan nama makanan, kategori, lokasi simpan, dan tanggal kedaluwarsa. Sistem langsung
+              mengurutkan prioritas konsumsi.
+            </p>
+          </div>
+          <div class="card">
+            <div class="feature-icon" aria-hidden="true">🔔</div>
+            <h3 class="card-title">Pengingat H-3 &amp; H-1</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+              Tidak ada lagi kejutan basi. Peringatan muncul H-3 untuk bahan masak dan H-1 untuk
+              makanan/minuman siap santap.
+            </p>
+          </div>
+          <div class="card">
+            <div class="feature-icon" aria-hidden="true">💰</div>
+            <h3 class="card-title">Rekap Penghematan</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+              Lihat berapa rupiah yang berhasil kamu selamatkan setiap bulan dari bahan makanan yang
+              habis sebelum kedaluwarsa.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section id="demo" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Coba Langsung Sekarang</span>
+          <h2>Demo Interaktif Pencatat Stok &amp; Pengingat</h2>
+          <p>
+            Data demo ini tersimpan otomatis di <code>localStorage</code> browser kamu. Coba tambah
+            makanan, lihat status warnanya, dan tandai sudah dikonsumsi!
+          </p>
+        </div>
+
+        <div class="demo-shell">
+          <!-- Form Tambah Item -->
+          <div class="demo-form-card">
+            <h3 class="card-title">➕ Tambah Stok Makanan</h3>
+            <form id="demoForm">
+              <div class="form-group">
+                <label for="itemName">Nama Makanan / Minuman</label>
+                <input
+                  id="itemName"
+                  class="form-control"
+                  type="text"
+                  placeholder="Contoh: Yogurt Strawberry, Tahu Putih"
+                  required
+                />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="itemCategory">Kategori</label>
+                  <select id="itemCategory" class="form-control">
+                    <option value="Susu &amp; Olahan">Susu &amp; Olahan</option>
+                    <option value="Sayur &amp; Buah">Sayur &amp; Buah</option>
+                    <option value="Daging &amp; Protein">Daging &amp; Protein</option>
+                    <option value="Bumbu &amp; Kering">Bumbu &amp; Kering</option>
+                    <option value="Minuman">Minuman</option>
+                    <option value="Makanan Siap Saji">Makanan Siap Saji</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="itemLocation">Lokasi Simpan</label>
+                  <select id="itemLocation" class="form-control">
+                    <option value="Kulkas">Kulkas</option>
+                    <option value="Freezer">Freezer</option>
+                    <option value="Lemari Kos / Dapur">Lemari Kos / Dapur</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="itemExpiry">Tanggal Kedaluwarsa</label>
+                  <input id="itemExpiry" class="form-control" type="date" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="itemPrice">Estimasi Nilai (Rp)</label>
+                  <input
+                    id="itemPrice"
+                    class="form-control"
+                    type="number"
+                    min="0"
+                    step="1000"
+                    value="15000"
+                    placeholder="15000"
+                  />
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button type="submit" class="btn btn-primary btn-block">
+                  Simpan ke Stok Kulkas
+                </button>
+                <button id="resetDemoBtn" type="button" class="btn btn-secondary btn-sm btn-block">
+                  Reset Data Contoh
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Board Stok & Simulasi Pengingat -->
+          <div class="demo-board-card">
+            <div class="stats-strip">
+              <div class="stat-box">
+                <div class="stat-label">Total Stok</div>
+                <div id="statTotal" class="stat-value">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Hampir Kedaluwarsa</div>
+                <div id="statWarn" class="stat-value" style="color: #d97706;">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Kedaluwarsa</div>
+                <div id="statExpired" class="stat-value" style="color: #dc2626;">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Uang Terselamatkan</div>
+                <div id="statSaved" class="stat-value" style="color: var(--primary);">Rp 0</div>
+              </div>
+            </div>
+
+            <div class="filter-bar" role="group" aria-label="Filter status makanan">
+              <button type="button" class="filter-btn active" data-filter="all">Semua</button>
+              <button type="button" class="filter-btn" data-filter="safe">Aman</button>
+              <button type="button" class="filter-btn" data-filter="warn">Hampir Kedaluwarsa</button>
+              <button type="button" class="filter-btn" data-filter="expired">Kedaluwarsa</button>
+            </div>
+
+            <div id="inventoryList" class="inventory-list"></div>
+
+            <div id="reminderSimulation" class="reminder-sim">
+              <h4>🔔 Simulasi Pengingat Otomatis (H-3 / H-1)</h4>
+              <ul id="reminderList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="harga" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Langganan SaaS Fleksibel</span>
+          <h2>Pilih Paket Sesuai Kebutuhanmu</h2>
+          <p>
+            Mulai gratis tanpa kartu kredit. Upgrade kapan saja untuk pengingat WhatsApp/Email dan
+            kapasitas stok lebih besar.
+          </p>
+        </div>
+
+        <div class="billing-toggle-wrap">
+          <span>Bulanan</span>
+          <button
+            id="billingToggle"
+            class="toggle-switch"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Ubah siklus tagihan ke tahunan"
+          >
+            <span class="toggle-knob"></span>
+          </button>
+          <span>Tahunan <span class="badge badge-safe">Hemat 20%</span></span>
+        </div>
+
+        <div id="pricingGrid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Pertanyaan Umum</span>
+          <h2>FAQ Seputar FreshRemind</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-question" type="button">
+              <span>Apakah FreshRemind perlu install aplikasi di Play Store / App Store?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Tidak perlu. FreshRemind adalah layanan SaaS berbasis web yang ringan dan responsif di
+              browser HP maupun laptop, sehingga tidak memakan memori perangkatmu.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Bagaimana cara kerja pengingat H-3 dan H-1?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Setiap item yang kamu catat akan dipantau tanggal kedaluwarsanya. Pada H-3 dan H-1,
+              sistem mengirim notifikasi otomatis (via dashboard untuk paket Gratis, atau WhatsApp &amp;
+              Email untuk paket Mahasiswa &amp; Keluarga).
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Apakah demo di halaman ini menyimpan data saya?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Ya, demo interaktif di atas menyimpan data langsung di <code>localStorage</code>
+              browser kamu secara lokal sehingga tetap ada saat halaman di-refresh.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Bagaimana proses pembayaran paket berbayar di website ini?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Saat kamu klik "Pilih Paket", kamu akan diarahkan ke halaman checkout manual (saat ini
+              berjalan dalam <strong>Mode Demo — Bukan Pembayaran Sungguhan</strong>) dengan alur
+              ringkasan pesanan, data pembeli, instruksi transfer/QRIS, dan konfirmasi bukti bayar.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="color: #fff; margin-bottom: 10px;">
+            <span class="brand-icon" aria-hidden="true">🥬</span>
+            <span>FreshRemind</span>
+          </div>
+          <p style="margin: 0; max-width: 340px; color: #94a3b8;">
+            Platform SaaS pencatat stok makanan dan pengingat tanggal kedaluwarsa otomatis untuk
+            mahasiswa kos dan rumah tangga di Indonesia.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color: #fff; display: block; margin-bottom: 10px;">Navigasi</strong>
+          <div style="display: flex; flex-direction: column; gap: 6px; color: #94a3b8;">
+            <a href="#masalah-solusi">Masalah &amp; Solusi</a>
+            <a href="#demo">Demo Interaktif</a>
+            <a href="#harga">Paket Harga</a>
+            <a href="#faq">FAQ</a>
+          </div>
+        </div>
+
+        <div>
+          <strong style="color: #fff; display: block; margin-bottom: 10px;">Mulai Sekarang</strong>
+          <div style="display: flex; flex-direction: column; gap: 6px; color: #94a3b8;">
+            <a href="checkout.html?plan=gratis&billing=bulanan">Coba Paket Gratis</a>
+            <a href="checkout.html?plan=mahasiswa&billing=bulanan">Pilih Paket Mahasiswa</a>
+            <a href="checkout.html?plan=keluarga&billing=bulanan">Pilih Paket Keluarga</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="yearNow"></span> FreshRemind SaaS. Seluruh hak cipta dilindungi.</span>
+        <span>Dibuat untuk membantu mengurangi food waste rumah tangga &amp; anak kos.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/plans.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
