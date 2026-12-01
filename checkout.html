@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout Langganan — DailyEase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Honest Demo Banner -->
+  <div class="demo-banner" role="status">
+    ⚠️ Mode Demo — Bukan Pembayaran Sungguhan. Tidak ada transaksi uang asli yang diproses di halaman ini.
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand" aria-label="Kembali ke DailyEase">
+        <span class="brand-icon" aria-hidden="true">✨</span>
+        <span>DailyEase</span>
+      </a>
+      <a href="index.html#harga" class="btn btn-secondary btn-sm">← Kembali ke Paket</a>
+    </div>
+  </header>
+
+  <main class="checkout-wrap">
+    <div class="container">
+      <!-- Progress Stepper -->
+      <div class="stepper" aria-label="Tahapan Checkout">
+        <div id="pill-step-1" class="step-pill active">1. Data Pembeli</div>
+        <div id="pill-step-2" class="step-pill">2. Instruksi Bayar</div>
+        <div id="pill-step-3" class="step-pill">3. Konfirmasi Bukti</div>
+        <div id="pill-step-4" class="step-pill">4. Pesanan Diterima</div>
+      </div>
+
+      <div class="checkout-grid">
+        <!-- Main Step Content -->
+        <div>
+          <!-- STEP 1: Pilih Paket & Form Data Pembeli -->
+          <section id="step1" class="card">
+            <h1 class="card-title" style="font-size: 1.35rem;">Data Pembeli &amp; Pilihan Paket DailyEase</h1>
+            <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 0.92rem;">
+              Lengkapi data diri untuk aktivasi akun DailyEase setelah konfirmasi pembayaran manual.
+            </p>
+
+            <form id="buyerForm" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="planSelect">Paket Langganan</label>
+                  <select id="planSelect" class="form-control">
+                    <option value="gratis">Paket Gratis / Starter</option>
+                    <option value="mahasiswa">Paket Mahasiswa &amp; Pekerja Muda</option>
+                    <option value="keluarga">Paket Keluarga / Rumah Tangga</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="billingSelect">Siklus Tagihan</label>
+                  <select id="billingSelect" class="form-control">
+                    <option value="bulanan">Bulanan</option>
+                    <option value="tahunan">Tahunan (Hemat 20%)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="buyerName">Nama Lengkap</label>
+                <input
+                  id="buyerName"
+                  class="form-control"
+                  type="text"
+                  placeholder="Contoh: Chalista Hasya"
+                  required
+                />
+                <div id="errName" class="error-text hidden"></div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="buyerEmail">Alamat Email</label>
+                  <input
+                    id="buyerEmail"
+                    class="form-control"
+                    type="email"
+                    placeholder="nama@email.com"
+                    required
+                  />
+                  <div id="errEmail" class="error-text hidden"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="buyerWhatsapp">Nomor WhatsApp</label>
+                  <input
+                    id="buyerWhatsapp"
+                    class="form-control"
+                    type="tel"
+                    placeholder="081234567890"
+                    required
+                  />
+                  <div id="errWhatsapp" class="error-text hidden"></div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block">
+                Lanjut ke Instruksi Pembayaran →
+              </button>
+            </form>
+          </section>
+
+          <!-- STEP 2: Instruksi Pembayaran -->
+          <section id="step2" class="card hidden">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+              <h2 class="card-title" style="margin: 0; font-size: 1.35rem;">Instruksi Pembayaran Manual</h2>
+              <span class="badge badge-warn">Mode Demo</span>
+            </div>
+            <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 0.92rem;">
+              ID Pesanan: <strong id="orderIdDisplay">-</strong>. Silakan pilih metode pembayaran manual
+              di bawah ini, lalu lanjutkan ke tahap konfirmasi bukti bayar.
+            </p>
+
+            <div class="payment-tabs" role="tablist">
+              <button id="tabBank" type="button" class="payment-tab active" role="tab" aria-selected="true">
+                🏦 Transfer Bank
+              </button>
+              <button id="tabQris" type="button" class="payment-tab" role="tab" aria-selected="false">
+                📱 QRIS
+              </button>
+            </div>
+
+            <!-- Transfer Bank Panel -->
+            <div id="panelBank">
+              <div class="placeholder-box">
+                <p style="margin: 0 0 8px; font-weight: 700;">Detail Rekening Tujuan Tim</p>
+                <p style="margin: 4px 0;">Bank: <span class="placeholder-code">[REKENING]</span></p>
+                <p style="margin: 4px 0;">Nomor Rekening: <span class="placeholder-code">[REKENING]</span></p>
+                <p style="margin: 4px 0;">Atas Nama: <span class="placeholder-code">[REKENING]</span></p>
+                <p style="margin: 10px 0 0; font-size: 0.82rem; color: var(--text-light);">
+                  Nominal Transfer: <strong id="bankAmountDisplay">Rp 0</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- QRIS Panel -->
+            <div id="panelQris" class="hidden">
+              <div class="placeholder-box">
+                <p style="margin: 0 0 10px; font-weight: 700;">Kode QRIS Resmi Tim</p>
+                <div
+                  style="
+                    width: 180px;
+                    height: 180px;
+                    margin: 0 auto 10px;
+                    background: #fff;
+                    border: 2px dashed #64748b;
+                    border-radius: 12px;
+                    display: grid;
+                    place-items: center;
+                    font-weight: 800;
+                    color: #334155;
+                  "
+                >
+                  [QRIS]
+                </div>
+                <p style="margin: 0; font-size: 0.82rem; color: var(--text-light);">
+                  Placeholder <span class="placeholder-code">[QRIS]</span> — ganti dengan gambar QRIS asli tim saat produksi.
+                </p>
+                <p style="margin: 8px 0 0; font-size: 0.82rem; color: var(--text-light);">
+                  Nominal Bayar: <strong id="qrisAmountDisplay">Rp 0</strong>
+                </p>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+              <button id="backToStep1" type="button" class="btn btn-secondary">← Ubah Data</button>
+              <button id="toStep3" type="button" class="btn btn-primary" style="flex: 1;">
+                Saya Sudah Transfer / Lanjut Konfirmasi →
+              </button>
+            </div>
+          </section>
+
+          <!-- STEP 3: Konfirmasi Bukti Bayar -->
+          <section id="step3" class="card hidden">
+            <h2 class="card-title" style="font-size: 1.35rem;">Konfirmasi Bukti Pembayaran</h2>
+            <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.92rem;">
+              Unggah bukti transfer atau isi catatan referensi transfer. Kamu juga bisa mengirim
+              konfirmasi ke WhatsApp tim.
+            </p>
+
+            <form id="proofForm">
+              <div class="form-group">
+                <label for="proofFile">Upload Bukti Transfer (Gambar / PDF)</label>
+                <input
+                  id="proofFile"
+                  class="form-control"
+                  type="file"
+                  accept="image/*,.pdf"
+                />
+                <div id="proofFilePreview" style="font-size: 0.82rem; color: var(--primary-dark); margin-top: 6px;"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="proofNote">Catatan / Nomor Referensi Transfer</label>
+                <textarea
+                  id="proofNote"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Contoh: Transfer dari rekening a.n. Chalista, atau catatan tambahan untuk tim..."
+                ></textarea>
+                <div id="errProof" class="error-text hidden"></div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a
+                  id="waConfirmBtn"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-whatsapp btn-block"
+                >
+                  💬 Konfirmasi via WhatsApp Tim
+                </a>
+
+                <div style="display: flex; gap: 10px;">
+                  <button id="backToStep2" type="button" class="btn btn-secondary">← Kembali</button>
+                  <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    Kirim Konfirmasi Pembayaran →
+                  </button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- STEP 4: Pesanan Diterima -->
+          <section id="step4" class="card hidden">
+            <div style="text-align: center; padding: 10px 0 16px;">
+              <div style="font-size: 2.5rem; margin-bottom: 8px;">📩</div>
+              <h2 class="card-title" style="font-size: 1.45rem; margin-bottom: 8px;">
+                Pesanan Diterima
+              </h2>
+              <span class="badge badge-warn" style="font-size: 0.88rem; padding: 6px 14px;">
+                Status: Menunggu Konfirmasi Pembayaran
+              </span>
+            </div>
+
+            <div class="placeholder-box" style="text-align: left; border-style: solid; border-color: var(--border); background: var(--bg);">
+              <div class="summary-row">
+                <span>ID Pesanan</span>
+                <strong id="finalOrderId">-</strong>
+              </div>
+              <div class="summary-row">
+                <span>Status Pembayaran</span>
+                <strong style="color: #92400e;">Menunggu Konfirmasi Pembayaran</strong>
+              </div>
+              <div class="summary-row">
+                <span>Nama Pembeli</span>
+                <strong id="finalName">-</strong>
+              </div>
+              <div class="summary-row">
+                <span>Email / WhatsApp</span>
+                <strong id="finalContact">-</strong>
+              </div>
+              <div class="summary-row">
+                <span>Paket Dipilih</span>
+                <strong id="finalPlan">-</strong>
+              </div>
+              <div class="summary-row">
+                <span>Total Tagihan</span>
+                <strong id="finalTotal">-</strong>
+              </div>
+              <div class="summary-row">
+                <span>Metode &amp; Bukti</span>
+                <strong id="finalProof">-</strong>
+              </div>
+            </div>
+
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 12px 0 18px;">
+              <strong>Catatan Jujur (Mode Demo):</strong> Ini adalah simulasi alur checkout manual.
+              Pada versi produksi, tim akan memverifikasi mutasi rekening/QRIS secara manual sebelum
+              mengaktifkan paket langganan.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <a href="app.html" class="btn btn-primary btn-block">Buka Aplikasi DailyEase</a>
+              <a href="index.html" class="btn btn-secondary btn-block">Kembali ke Halaman Utama</a>
+            </div>
+          </section>
+        </div>
+
+        <!-- Sidebar: Ringkasan Pesanan -->
+        <aside class="summary-box" aria-label="Ringkasan Pesanan">
+          <h2 class="card-title" style="margin-bottom: 12px;">🧾 Ringkasan Pesanan</h2>
+          <div class="summary-row">
+            <span>Paket</span>
+            <strong id="summaryPlanName">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>Siklus</span>
+            <strong id="summaryBilling">-</strong>
+          </div>
+          <div class="summary-row">
+            <span>Mode</span>
+            <span class="badge badge-warn">Demo (Non-Transaksi)</span>
+          </div>
+          <div class="summary-row" style="font-size: 1.05rem; padding-top: 12px;">
+            <strong>Total Tagihan</strong>
+            <strong id="summaryPrice" style="color: var(--primary);">Rp 0</strong>
+          </div>
+
+          <div style="margin-top: 14px; font-size: 0.84rem; color: var(--text-muted);">
+            <strong>Termasuk dalam paket:</strong>
+            <ul id="summaryFeatures" style="padding-left: 18px; margin: 6px 0 0;"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/plans.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>
