@@ -10,7 +10,7 @@ Repository ini berisi kumpulan proyek website kelompok yang dipisahkan per folde
 | No | Nama Proyek | Folder | Live Website | Deskripsi Singkat |
 | --- | --- | --- | --- | --- |
 | 1 | **FreshRemind** | [`freshremind/`](./freshremind/README.md) | [Buka Website](https://freshremind.chalistahasya.workers.dev) | Website SaaS pencatat stok makanan & pengingat kedaluwarsa otomatis |
-| 2 | *Web 2* | *(belum ditambahkan)* | — | — |
+| 2 | **ReceiptBox — Digital Receipt Organizer** | [`ReceiptBox/`](./ReceiptBox/README.md) | — (belum tersedia) | Aplikasi web pencatat struk belanja digital & pemantau masa berlaku garansi barang *(Status: Dalam Pengembangan)* |
 | 3 | *Web 3* | *(belum ditambahkan)* | — | — |
 | 4 | *Web 4* | *(belum ditambahkan)* | — | — |
 | 5 | *Web 5* | *(belum ditambahkan)* | — | — |
