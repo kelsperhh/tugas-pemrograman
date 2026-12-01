@@ -1,5 +1,7 @@
 # FreshRemind — Website SaaS Pengingat Kedaluwarsa Makanan & Stok Kulkas
 
+🌐 **Live Website:** https://freshremind.chalistahasya.workers.dev
+
 **FreshRemind** adalah aplikasi web SaaS mobile-first untuk membantu rumah tangga dan mahasiswa kos mencatat stok bahan makanan/minuman, menerima pengingat otomatis **H-3 & H-1** sebelum kedaluwarsa, serta memantau rekap uang yang berhasil dihemat.
 
 ## Fitur Utama

@@ -7,13 +7,13 @@ untuk mengerjakan tugas mata kuliah Lab. Pemrograman guna memenuhi syarat UAS
 
 Repository ini berisi kumpulan proyek website kelompok yang dipisahkan per folder agar tidak saling tumpang tindih:
 
-| No | Nama Proyek | Folder | Deskripsi Singkat |
-| --- | --- | --- | --- |
-| 1 | **FreshRemind** | [`freshremind/`](./freshremind/README.md) | Website SaaS pencatat stok makanan & pengingat kedaluwarsa otomatis |
-| 2 | *Web 2* | *(belum ditambahkan)* | — |
-| 3 | *Web 3* | *(belum ditambahkan)* | — |
-| 4 | *Web 4* | *(belum ditambahkan)* | — |
-| 5 | *Web 5* | *(belum ditambahkan)* | — |
+| No | Nama Proyek | Folder | Live Website | Deskripsi Singkat |
+| --- | --- | --- | --- | --- |
+| 1 | **FreshRemind** | [`freshremind/`](./freshremind/README.md) | [Buka Website](https://freshremind.chalistahasya.workers.dev) | Website SaaS pencatat stok makanan & pengingat kedaluwarsa otomatis |
+| 2 | *Web 2* | *(belum ditambahkan)* | — | — |
+| 3 | *Web 3* | *(belum ditambahkan)* | — | — |
+| 4 | *Web 4* | *(belum ditambahkan)* | — | — |
+| 5 | *Web 5* | *(belum ditambahkan)* | — | — |
 
 ## Cara Menjalankan Lokal
 Jalankan server statis sederhana dari folder root repository:
