@@ -10,7 +10,7 @@ Repository ini berisi kumpulan proyek website kelompok yang dipisahkan per folde
 | No | Nama Proyek | Folder | Live Website | Deskripsi Singkat |
 | --- | --- | --- | --- | --- |
 | 1 | **FreshRemind** | [`freshremind/`](./freshremind/README.md) | [Buka Website](https://freshremind.chalistahasya.workers.dev) | Website SaaS pencatat stok makanan & pengingat kedaluwarsa otomatis |
-| 2 | *Web 2* | *(belum ditambahkan)* | — | — |
+| 2 | **PlantPal** | [`plantpal/`](./plantpal/README.md) | — | Website pengelola perawatan tanaman, jadwal penyiraman otomatis & tips pemula |
 | 3 | *Web 3* | *(belum ditambahkan)* | — | — |
 | 4 | *Web 4* | *(belum ditambahkan)* | — | — |
 | 5 | *Web 5* | *(belum ditambahkan)* | — | — |
