@@ -76,7 +76,7 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 
 ### 3. ReceiptBox (`receiptbox/`)
 
-**Live URL:** — (Belum tersedia)
+**Live URL:** — (https://receiptbox.rikafbb.workers.dev/)
 
 **Deskripsi:** Aplikasi web Digital Receipt & Warranty Organizer berbasis HTML, CSS, dan JavaScript vanilla dengan `localStorage` untuk membantu pengguna menyimpan struk belanja digital, mengelola informasi barang, serta memantau masa berlaku garansi agar bukti pembelian lebih terorganisir dan mudah ditemukan.
 
