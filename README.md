@@ -1,16 +1,15 @@
 # tugas-pemrograman
-untuk mengerjakan tugas mata kuliah Lab. Pemrograman guna memenuhi syarat UAS
+
+Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah **Lab. Pemrograman** (syarat UAS). Setiap website ditempatkan di foldernya masing-masing agar terorganisasi dengan rapi dan tidak saling tumpang tindih.
 
 ---
 
 ## Daftar Proyek Website
 
-Repository ini berisi kumpulan proyek website kelompok yang dipisahkan per folder agar tidak saling tumpang tindih:
-
-| No | Nama Proyek | Folder | Live Website | Deskripsi Singkat |
+| No | Nama Proyek | Folder | Live Demo | Status |
 | --- | --- | --- | --- | --- |
 | 1 | **FreshRemind** | [`freshremind/`](./freshremind/README.md) | [Buka Website](https://freshremind.chalistahasya.workers.dev) | Website SaaS pencatat stok makanan & pengingat kedaluwarsa otomatis |
-| 2 | **PlantPal** | [`plantpal/`](./plantpal/README.md) | — | Website pengelola perawatan tanaman, jadwal penyiraman otomatis & tips pemula |
+| 2 | *Web 2* | *(belum ditambahkan)* | — | — |
 | 3 | *Web 3* | *(belum ditambahkan)* | — | — |
 | 4 | *Web 4* | *(belum ditambahkan)* | — | — |
 | 5 | *Web 5* | *(belum ditambahkan)* | — | — |

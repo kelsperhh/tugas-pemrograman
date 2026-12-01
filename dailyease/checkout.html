@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Checkout Langganan — FreshRemind</title>
+  <title>Checkout Langganan — DailyEase</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -21,9 +21,9 @@
   <!-- Navbar -->
   <header class="navbar">
     <div class="container navbar-inner">
-      <a href="index.html" class="brand" aria-label="Kembali ke FreshRemind">
-        <span class="brand-icon" aria-hidden="true">🥬</span>
-        <span>FreshRemind</span>
+      <a href="index.html" class="brand" aria-label="Kembali ke DailyEase">
+        <span class="brand-icon" aria-hidden="true">✨</span>
+        <span>DailyEase</span>
       </a>
       <a href="index.html#harga" class="btn btn-secondary btn-sm">← Kembali ke Paket</a>
     </div>
@@ -44,9 +44,9 @@
         <div>
           <!-- STEP 1: Pilih Paket & Form Data Pembeli -->
           <section id="step1" class="card">
-            <h1 class="card-title" style="font-size: 1.35rem;">Data Pembeli &amp; Pilihan Paket</h1>
+            <h1 class="card-title" style="font-size: 1.35rem;">Data Pembeli &amp; Pilihan Paket DailyEase</h1>
             <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 0.92rem;">
-              Lengkapi data diri untuk aktivasi akun SaaS FreshRemind setelah konfirmasi pembayaran manual.
+              Lengkapi data diri untuk aktivasi akun DailyEase setelah konfirmasi pembayaran manual.
             </p>
 
             <form id="buyerForm" novalidate>
@@ -54,9 +54,9 @@
                 <div class="form-group">
                   <label for="planSelect">Paket Langganan</label>
                   <select id="planSelect" class="form-control">
-                    <option value="gratis">Paket Gratis / Trial</option>
-                    <option value="mahasiswa">Paket Mahasiswa</option>
-                    <option value="keluarga">Paket Keluarga</option>
+                    <option value="gratis">Paket Gratis / Starter</option>
+                    <option value="mahasiswa">Paket Mahasiswa &amp; Pekerja Muda</option>
+                    <option value="keluarga">Paket Keluarga / Rumah Tangga</option>
                   </select>
                 </div>
 
@@ -75,7 +75,7 @@
                   id="buyerName"
                   class="form-control"
                   type="text"
-                  placeholder="Contoh: Budi Santoso"
+                  placeholder="Contoh: Chalista Hasya"
                   required
                 />
                 <div id="errName" class="error-text hidden"></div>
@@ -187,8 +187,8 @@
           <section id="step3" class="card hidden">
             <h2 class="card-title" style="font-size: 1.35rem;">Konfirmasi Bukti Pembayaran</h2>
             <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.92rem;">
-              Unggah bukti transfer (opsional di mode demo) atau isi catatan referensi transfer. Kamu
-              juga bisa mengirim konfirmasi ke WhatsApp tim.
+              Unggah bukti transfer atau isi catatan referensi transfer. Kamu juga bisa mengirim
+              konfirmasi ke WhatsApp tim.
             </p>
 
             <form id="proofForm">
@@ -209,7 +209,7 @@
                   id="proofNote"
                   class="form-control"
                   rows="3"
-                  placeholder="Contoh: Transfer dari BCA a.n. Budi Santoso, atau catatan tambahan untuk tim..."
+                  placeholder="Contoh: Transfer dari rekening a.n. Chalista, atau catatan tambahan untuk tim..."
                 ></textarea>
                 <div id="errProof" class="error-text hidden"></div>
               </div>
@@ -281,12 +281,13 @@
             <p style="font-size: 0.88rem; color: var(--text-muted); margin: 12px 0 18px;">
               <strong>Catatan Jujur (Mode Demo):</strong> Ini adalah simulasi alur checkout manual.
               Pada versi produksi, tim akan memverifikasi mutasi rekening/QRIS secara manual sebelum
-              mengubah status menjadi aktif.
+              mengaktifkan paket langganan.
             </p>
 
-            <a href="index.html" class="btn btn-primary btn-block">
-              Kembali ke Halaman Utama
-            </a>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <a href="app.html" class="btn btn-primary btn-block">Buka Aplikasi DailyEase</a>
+              <a href="index.html" class="btn btn-secondary btn-block">Kembali ke Halaman Utama</a>
+            </div>
           </section>
         </div>
 

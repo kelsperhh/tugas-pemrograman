@@ -1,17 +1,17 @@
 /* ==========================================================================
-   FreshRemind — Manual Checkout Flow (Mode Demo — Bukan Pembayaran Sungguhan)
+   DailyEase — Manual Checkout Flow (Mode Demo — Bukan Pembayaran Sungguhan)
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const { SAAS_PLANS, formatRupiah, getPlanPrice } = window.FreshRemindPlans;
+  const { SAAS_PLANS, formatRupiah, getPlanPrice } = window.DailyEasePlans;
 
   const state = {
     step: 1,
     planId: 'mahasiswa',
     billing: 'bulanan',
-    orderId: 'FR-DEMO-' + String(Math.floor(100000 + Math.random() * 900000)),
+    orderId: 'DE-DEMO-' + String(Math.floor(100000 + Math.random() * 900000)),
     paymentMethod: 'Transfer Bank [REKENING]',
     buyer: {
       name: '',
@@ -35,6 +35,15 @@
       }
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function updateSummary() {
@@ -66,7 +75,7 @@
     const plan = SAAS_PLANS[state.planId] || SAAS_PLANS.mahasiswa;
     const price = formatRupiah(getPlanPrice(state.planId, state.billing));
     const text = [
-      `Halo Tim FreshRemind, saya ingin konfirmasi pembayaran (Mode Demo):`,
+      `Halo Tim DailyEase, saya ingin konfirmasi pembayaran (Mode Demo):`,
       `- ID Pesanan: ${state.orderId}`,
       `- Nama: ${state.buyer.name || '-'}`,
       `- Email: ${state.buyer.email || '-'}`,
@@ -77,15 +86,6 @@
     ].join('\n');
 
     waBtn.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
-  }
-
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
   }
 
   function setError(id, msg) {
@@ -124,7 +124,6 @@
 
     document.getElementById('orderIdDisplay').textContent = state.orderId;
 
-    // Plan & Billing changes
     document.getElementById('planSelect').addEventListener('change', (e) => {
       state.planId = e.target.value;
       updateSummary();
@@ -135,7 +134,6 @@
       updateSummary();
     });
 
-    // Step 1: Buyer Form Submit
     document.getElementById('buyerForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('buyerName').value.trim();
@@ -172,7 +170,6 @@
       showStep(2);
     });
 
-    // Step 2: Payment Method Tabs
     const tabBank = document.getElementById('tabBank');
     const tabQris = document.getElementById('tabQris');
     const panelBank = document.getElementById('panelBank');
@@ -203,7 +200,6 @@
     document.getElementById('backToStep1').addEventListener('click', () => showStep(1));
     document.getElementById('toStep3').addEventListener('click', () => showStep(3));
 
-    // Step 3: Proof Upload & Note
     document.getElementById('proofFile').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
       const preview = document.getElementById('proofFilePreview');
@@ -238,7 +234,6 @@
       }
       setError('errProof', '');
 
-      // Populate Step 4: Pesanan Diterima (NEVER fake "Lunas")
       const plan = SAAS_PLANS[state.planId] || SAAS_PLANS.mahasiswa;
       document.getElementById('finalOrderId').textContent = state.orderId;
       document.getElementById('finalName').textContent = state.buyer.name;

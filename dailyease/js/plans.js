@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FreshRemind — Shared SaaS Plans & Formatting Helpers
+   DailyEase — Shared SaaS Plans & Formatting Helpers
    ========================================================================== */
 
 (function (global) {
@@ -8,47 +8,47 @@
   const SAAS_PLANS = {
     gratis: {
       id: 'gratis',
-      name: 'Paket Gratis / Trial',
-      tagline: 'Cocok untuk mulai merapikan isi kulkas pertama kali',
+      name: 'Paket Gratis / Starter',
+      tagline: 'Coba 5 fitur utama DailyEase untuk kebutuhan harian dasar',
       monthlyPrice: 0,
       annualPrice: 0,
       badge: 'Gratis Selamanya',
       featured: false,
       features: [
-        'Maksimal 15 item makanan & minuman',
-        'Pengingat otomatis H-1 di dashboard',
-        'Indikator warna Aman / Hampir Kedaluwarsa / Kedaluwarsa',
-        'Data tersimpan lokal di perangkat'
+        'Akses Food Expiry, Maintenance, Checklist, Product Care & Pickup',
+        'Maksimal 20 item aktif di seluruh modul',
+        'Smart Priority Dashboard & Quick Add',
+        'Penyimpanan data lokal di browser (localStorage)'
       ]
     },
     mahasiswa: {
       id: 'mahasiswa',
-      name: 'Paket Mahasiswa',
-      tagline: 'Pas untuk anak kos yang mau hemat uang makan bulanan',
+      name: 'Paket Mahasiswa & Pekerja Muda',
+      tagline: 'Untuk individu mandiri yang ingin hidup lebih rapi & bebas lupa',
       monthlyPrice: 15000,
-      annualPrice: 144000, // Hemat 20% (Rp 12.000/bln)
+      annualPrice: 144000, // Hemat 20%
       badge: 'Paling Populer',
       featured: true,
       features: [
-        'Maksimal 100 item stok kulkas & lemari kos',
+        'Item tak terbatas di semua 5 fitur utama',
         'Pengingat otomatis H-3 & H-1 via WhatsApp & Email',
-        'Rekap penghematan uang bulanan',
-        'Filter kategori & lokasi penyimpanan'
+        'Weekly Life Overview & Archive/History lengkap',
+        'Digital Item Profile + simpan panduan perawatan favorit'
       ]
     },
     keluarga: {
       id: 'keluarga',
-      name: 'Paket Keluarga',
-      tagline: 'Untuk rumah tangga dengan banyak stok dapur & anggota keluarga',
+      name: 'Paket Keluarga / Rumah Tangga',
+      tagline: 'Kelola kebutuhan dapur, perawatan rumah, & barang bersama keluarga',
       monthlyPrice: 39000,
       annualPrice: 374000, // Hemat 20%
       badge: 'Terlengkap',
       featured: false,
       features: [
-        'Item makanan & minuman tak terbatas',
-        'Hingga 5 anggota keluarga dalam 1 dashboard',
-        'Multi-lokasi (Kulkas, Freezer, Lemari Dapur)',
-        'Pengingat H-3 & H-1 + saran olahan bahan hampir basi'
+        'Semua fitur Paket Mahasiswa tanpa batas',
+        'Hingga 5 anggota keluarga dalam 1 workspace',
+        'Sinkronisasi daftar belanja, checklist liburan & jadwal servis rumah',
+        'Laporan penghematan & riwayat perawatan barang keluarga'
       ]
     }
   };
@@ -67,7 +67,7 @@
     return billing === 'tahunan' ? 'per tahun' : 'per bulan';
   }
 
-  global.FreshRemindPlans = {
+  global.DailyEasePlans = {
     SAAS_PLANS,
     formatRupiah,
     getPlanPrice,
