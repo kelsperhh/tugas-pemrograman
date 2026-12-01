@@ -19,16 +19,17 @@ untuk mengerjakan tugas mata kuliah Lab. Pemrograman guna memenuhi syarat UAS
   - Alur 4 langkah: Data Pembeli & Ringkasan Pesanan -> Instruksi Pembayaran (`[REKENING]` & `[QRIS]` placeholder) -> Konfirmasi Bukti Bayar (upload file / catatan / tombol konfirmasi WhatsApp) -> Halaman **Pesanan Diterima** dengan status **Menunggu Konfirmasi Pembayaran**.
 
 ### Struktur File
-- `index.html` — Halaman utama (landing page + demo interaktif + paket harga + FAQ)
-- `checkout.html` — Halaman alur checkout manual (Mode Demo)
-- `css/styles.css` — Stylesheet modern, responsif, mobile-first
-- `js/plans.js` — Data paket harga SaaS & helper format Rupiah
-- `js/app.js` — Logika demo interaktif (`localStorage`), simulasi pengingat, toggle harga, dan FAQ
-- `js/checkout.js` — Logika validasi dan alur checkout 4 langkah
+- `freshremind/index.html` — Halaman utama (landing page + demo interaktif + paket harga + FAQ)
+- `freshremind/checkout.html` — Halaman alur checkout manual (Mode Demo)
+- `freshremind/css/styles.css` — Stylesheet modern, responsif, mobile-first
+- `freshremind/js/plans.js` — Data paket harga SaaS & helper format Rupiah
+- `freshremind/js/app.js` — Logika demo interaktif (`localStorage`), simulasi pengingat, toggle harga, dan FAQ
+- `freshremind/js/checkout.js` — Logika validasi dan alur checkout 4 langkah
 
 ### Cara Menjalankan & Deploy
-1. **Lokal**: Buka langsung `index.html` di browser atau jalankan server statis sederhana:
+1. **Lokal**: Buka langsung `freshremind/index.html` di browser atau jalankan server statis sederhana:
    ```bash
    python3 -m http.server 8080
    ```
+   Lalu buka `http://localhost:8080/freshremind/`.
 2. **Deploy**: Siap di-deploy langsung ke **GitHub Pages**, **Vercel**, atau **Netlify** tanpa proses build tambahan.
