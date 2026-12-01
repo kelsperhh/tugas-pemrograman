@@ -9,7 +9,7 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 | No | Nama Proyek | Folder | Live Demo | Status |
 | --- | --- | --- | --- | --- |
 | 1 | **SplitMate** — Pembagi Tagihan Otomatis | [`splitmate/`](./splitmate/) | https://splitmate.deanneisha8.workers.dev | ✅ Selesai |
-| 2 | *Website Kelompok 2* | `website-2/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
+| 2 | **PlantPal** — Pengelola Perawatan Tanaman | [`plantpal/`](./plantpal/) | — | ✅ Selesai |
 | 3 | *Website Kelompok 3* | `website-3/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
 | 4 | **WhatToCook** — Food & Recipe Finder | [`whattocook/`](./whattocook/) | https://whattocook.farahnajla15.workers.dev | ✅ Selesai |
 | 5 | **DailyEase** — Aplikasi Manajemen Kehidupan Pribadi Terpadu | [`dailyease/`](./dailyease/) | https://dailyease.chalistahasya.workers.dev | ✅ Selesai |
@@ -57,6 +57,18 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 - **Product Care Guide** — Panduan simbol label pakaian dan perawatan barang pribadi.
 - **Pickup Reminder** — Pengingat jadwal dan lokasi pengambilan barang/jasa.
 - **Fitur Pendukung:** Smart Priority Dashboard, Quick Add, Weekly Life Overview, Digital Item Profile, Archive & History, serta halaman Checkout Manual Mode Demo (`dailyease/checkout.html`).
+
+---
+
+### 2. PlantPal (`plantpal/`)
+
+**Deskripsi:** Aplikasi web Pengelola Perawatan Tanaman berbasis HTML, CSS, dan JavaScript dengan penyimpanan `localStorage` untuk membantu pelajar, mahasiswa, dan pemula merawat tanaman secara terorganisasi, memantau jadwal penyiraman, serta mengetahui kebutuhan perawatan setiap tanaman.
+
+**Fitur Utama:**
+- **Dashboard:** Pesan sambutan sesuai waktu, ringkasan total tanaman, tanaman yang perlu disiram hari ini, tanaman terlambat disiram, serta jadwal penyiraman berikutnya. Dilengkapi daftar tanaman yang membutuhkan perhatian dan tombol **Sudah Disiram**.
+- **Tanaman Saya (CRUD + LocalStorage):** Menampilkan koleksi tanaman dalam bentuk kartu dengan fitur pencarian dan filter jenis/status. Pengguna dapat menambah, melihat detail, mengedit, dan menghapus tanaman dengan validasi formulir serta dialog konfirmasi. Data tersimpan otomatis di `localStorage` dan dilengkapi 5 contoh data tanaman awal.
+- **Jadwal Penyiraman:** Menghitung jadwal penyiraman berikutnya secara otomatis, mengelompokkan tanaman berdasarkan status **Terlambat Disiram**, **Perlu Disiram Hari Ini**, dan **Jadwal Penyiraman Mendatang**. Pengguna dapat mengatur frekuensi penyiraman dan memperbarui tanggal penyiraman melalui tombol **Sudah Disiram**.
+- **Tips Perawatan Tanaman:** Panduan untuk pemula mengenai **Penyiraman**, **Sinar Matahari**, **Tanah**, dan **Perawatan Dasar**, dilengkapi fitur pencarian dan filter kategori.
 
 ---
 
