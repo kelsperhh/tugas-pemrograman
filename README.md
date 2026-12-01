@@ -1,27 +1,35 @@
 # tugas-pemrograman
-untuk mengerjakan tugas mata kuliah Lab. Pemrograman guna memenuhi syarat UAS
+
+Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah **Lab. Pemrograman** (syarat UAS). Setiap website ditempatkan di foldernya masing-masing agar terorganisasi dengan rapi dan tidak saling tumpang tindih.
 
 ---
 
-## DailyEase — Aplikasi Manajemen Kehidupan Pribadi Terpadu
+## Daftar Proyek Website
 
-**DailyEase** adalah aplikasi web SaaS berbasis HTML, CSS, dan JavaScript vanilla (`localStorage`) untuk membantu mahasiswa, pekerja muda, dan rumah tangga mengelola kebutuhan sehari-hari dalam satu platform terpusat.
+| No | Nama Proyek | Folder | Live Demo | Status |
+| --- | --- | --- | --- | --- |
+| 1 | **DailyEase** — Aplikasi Manajemen Kehidupan Pribadi Terpadu | [`dailyease/`](./dailyease/) | [https://dailyease.chalistahasya.workers.dev](https://dailyease.chalistahasya.workers.dev) | ✅ Selesai |
+| 2 | *Website Kelompok 2* | `website-2/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
+| 3 | *Website Kelompok 3* | `website-3/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
+| 4 | *Website Kelompok 4* | `website-4/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
+| 5 | *Website Kelompok 5* | `website-5/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
 
-### 5 Fitur Utama & 5 Fitur Pendukung (Sesuai Laporan Kemajuan)
-1. **Food Expiry Tracker** (`app.html#food`) — Pemantauan tanggal kedaluwarsa makanan dengan status otomatis (*Segar*, *Segera Kedaluwarsa*, *Kedaluwarsa*).
-2. **Maintenance Reminder** (`app.html#maintenance`) — Jadwal dan riwayat perawatan rutin barang harian.
-3. **Packing Checklist** (`app.html#packing`) — Daftar barang bawaan yang dapat dicentang dan digunakan kembali.
-4. **Product Care Guide** (`app.html#care`) — Panduan simbol label pakaian dan perawatan barang pribadi yang dapat dicari & disimpan.
-5. **Pickup Reminder** (`app.html#pickup`) — Pengingat jadwal dan lokasi pengambilan barang/jasa (laundry, reparasi, dokumen).
+---
 
-Dilengkapi **Smart Priority Dashboard**, **Quick Add**, **Weekly Life Overview**, **Digital Item Profile**, dan **Archive & History** (`app.html`).
+## 1. DailyEase (`dailyease/`)
+- **Live URL**: [https://dailyease.chalistahasya.workers.dev](https://dailyease.chalistahasya.workers.dev)
+- **Deskripsi**: Platform web SaaS berbasis HTML, CSS, dan JavaScript vanilla (`localStorage`) untuk mengelola kebutuhan sehari-hari dalam satu tempat.
+- **Fitur Utama**:
+  1. **Food Expiry Tracker** — Pemantauan tanggal kedaluwarsa makanan (*Segar*, *Segera Kedaluwarsa*, *Kedaluwarsa*).
+  2. **Maintenance Reminder** — Jadwal dan riwayat perawatan rutin barang harian.
+  3. **Packing Checklist** — Daftar barang bawaan yang dapat dicentang dan digunakan kembali.
+  4. **Product Care Guide** — Panduan simbol label pakaian dan perawatan barang pribadi.
+  5. **Pickup Reminder** — Pengingat jadwal dan lokasi pengambilan barang/jasa.
+- **Fitur Pendukung**: Smart Priority Dashboard, Quick Add, Weekly Life Overview, Digital Item Profile, Archive & History, serta halaman Checkout Manual Mode Demo (`dailyease/checkout.html`).
 
-### Struktur File
-- `index.html` — Landing page DailyEase (masalah & solusi, showcase 5 fitur utama, paket harga SaaS, FAQ)
-- `app.html` — Aplikasi web interaktif DailyEase (8 bagian sesuai Tabel 3)
-- `checkout.html` — Alur checkout manual **Mode Demo — Bukan Pembayaran Sungguhan** (`[REKENING]` & `[QRIS]`, status akhir *Menunggu Konfirmasi Pembayaran*)
-- `css/styles.css` — Stylesheet responsif mobile-first
-- `js/plans.js` — Data paket harga SaaS DailyEase
-- `js/landing.js` — Logika landing page
-- `js/app.js` — Logika seluruh 8 modul interaktif (`localStorage`)
-- `js/checkout.js` — Logika alur checkout 4 langkah
+---
+
+## Panduan Kontribusi Tim (Agar Tidak Tumpang Tindih)
+1. Buat folder baru di root repository sesuai nama proyek masing-masing (misal: `nama-website/`).
+2. Simpan semua file (`index.html`, `css/`, `js/`, dll.) di dalam folder tersebut menggunakan path relatif.
+3. Setelah selesai, tambahkan baris proyek kamu pada tabel **Daftar Proyek Website** di `README.md` ini.
