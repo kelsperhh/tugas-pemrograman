@@ -8,15 +8,26 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 
 | No | Nama Proyek | Folder | Live Demo | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **DailyEase** — Aplikasi Manajemen Kehidupan Pribadi Terpadu | [`dailyease/`](./dailyease/) | [https://dailyease.chalistahasya.workers.dev](https://dailyease.chalistahasya.workers.dev) | ✅ Selesai |
+| 1 | **SplitMate** — Pembagi Tagihan Otomatis | [`splitmate/`](./splitmate/) | — | ✅ Selesai |
 | 2 | *Website Kelompok 2* | `website-2/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
 | 3 | *Website Kelompok 3* | `website-3/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
 | 4 | *Website Kelompok 4* | `website-4/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
-| 5 | *Website Kelompok 5* | `website-5/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
+| 5 | **DailyEase** — Aplikasi Manajemen Kehidupan Pribadi Terpadu | [`dailyease/`](./dailyease/) | [https://dailyease.chalistahasya.workers.dev](https://dailyease.chalistahasya.workers.dev) | ✅ Selesai |
 
 ---
 
-## 1. DailyEase (`dailyease/`)
+## 1. SplitMate (`splitmate/`)
+- **Deskripsi**: Aplikasi web pembagi tagihan (*split bill*) otomatis berbasis HTML, CSS, dan JavaScript vanilla (`localStorage`) untuk memudahkan perhitungan patungan makan atau jalan bersama teman.
+- **Fitur Utama**:
+  1. **Daftar Teman** — Tambah dan hapus nama teman (maksimal 4 teman pada paket Free, tak terbatas pada paket Pro).
+  2. **Pesanan & Harga per Orang** — Catat item menu, harga, qty, serta pilih pemesan perorangan maupun patungan (*shared item*).
+  3. **Pajak, Service Charge & Penyesuaian** — Input persentase PPN/Pajak, Service Charge, Diskon, dan Biaya Tambahan yang dibagi proporsional sesuai pesanan masing-masing.
+  4. **Ringkasan Tagihan & Salin ke WhatsApp** — Rincian total per orang yang jelas lengkap dengan tombol *Copy to Clipboard* ke WhatsApp serta riwayat di `localStorage`.
+  5. **Monetisasi Freemium & Midtrans Sandbox** — Paket **SplitMate Pro (Rp 15.000)** membuka batas teman & riwayat tak terbatas, fitur scan/upload foto struk simulasi, ekspor rincian (`.TXT`/`.CSV`), serta modal checkout (QRIS, GoPay, Virtual Account) dengan konfigurasi `MIDTRANS_PAYMENT_LINK` dan mode simulasi sandbox.
+
+---
+
+## 5. DailyEase (`dailyease/`)
 - **Live URL**: [https://dailyease.chalistahasya.workers.dev](https://dailyease.chalistahasya.workers.dev)
 - **Deskripsi**: Platform web SaaS berbasis HTML, CSS, dan JavaScript vanilla (`localStorage`) untuk mengelola kebutuhan sehari-hari dalam satu tempat.
 - **Fitur Utama**:
