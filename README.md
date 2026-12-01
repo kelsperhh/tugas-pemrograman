@@ -10,7 +10,7 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 | --- | --- | --- | --- | --- |
 | 1 | **SplitMate** — Pembagi Tagihan Otomatis | [`splitmate/`](./splitmate/) | https://splitmate.deanneisha8.workers.dev | ✅ Selesai |
 | 2 | **PlantPal** — Pengelola Perawatan Tanaman | [`plantpal/`](./plantpal/) | https://rough-field-e829.rizkaapril47-8f5.workers.dev | ✅ Selesai |
-| 3 | *Website Kelompok 3* | `website-3/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
+| 3 | **ReceiptBox** — Digital Receipt & Warranty Organizer | [`receiptbox/`](./receiptbox/) | https://receiptbox.rikafbb.workers.dev/ | ✅ Selesai |
 | 4 | **WhatToCook** — Food & Recipe Finder | [`whattocook/`](./whattocook/) | https://whattocook.farahnajla15.workers.dev | ✅ Selesai |
 | 5 | **DailyEase** — Aplikasi Manajemen Kehidupan Pribadi Terpadu | [`dailyease/`](./dailyease/) | https://dailyease.chalistahasya.workers.dev | ✅ Selesai |
 
@@ -69,6 +69,24 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 - **Tanaman Saya (CRUD + LocalStorage):** Menampilkan koleksi tanaman dalam bentuk kartu dengan fitur pencarian dan filter jenis/status. Pengguna dapat menambah, melihat detail, mengedit, dan menghapus tanaman dengan validasi formulir serta dialog konfirmasi. Data tersimpan otomatis di `localStorage` dan dilengkapi 5 contoh data tanaman awal.
 - **Jadwal Penyiraman:** Menghitung jadwal penyiraman berikutnya secara otomatis, mengelompokkan tanaman berdasarkan status **Terlambat Disiram**, **Perlu Disiram Hari Ini**, dan **Jadwal Penyiraman Mendatang**. Pengguna dapat mengatur frekuensi penyiraman dan memperbarui tanggal penyiraman melalui tombol **Sudah Disiram**.
 - **Tips Perawatan Tanaman:** Panduan untuk pemula mengenai **Penyiraman**, **Sinar Matahari**, **Tanah**, dan **Perawatan Dasar**, dilengkapi fitur pencarian dan filter kategori.
+
+---
+
+---
+
+### 3. ReceiptBox (`receiptbox/`)
+
+**Live URL:** — (Belum tersedia)
+
+**Deskripsi:** Aplikasi web Digital Receipt & Warranty Organizer berbasis HTML, CSS, dan JavaScript vanilla dengan `localStorage` untuk membantu pengguna menyimpan struk belanja digital, mengelola informasi barang, serta memantau masa berlaku garansi agar bukti pembelian lebih terorganisir dan mudah ditemukan.
+
+**Fitur Utama:**
+- **Penyimpanan Struk Digital** — Tambahkan informasi barang dan simpan data struk belanja secara digital.
+- **Upload Foto Struk** — Unggah foto struk dengan dukungan format JPG, PNG, WEBP, dan GIF.
+- **Pencarian & Filter** — Cari struk berdasarkan nama barang serta filter berdasarkan status garansi.
+- **Pemantauan Garansi** — Tampilkan ringkasan garansi aktif, segera berakhir, dan kedaluwarsa.
+- **Detail & Hapus Struk** — Lihat detail struk dan hapus data yang tidak diperlukan.
+- **Persistensi Data** — Data tersimpan menggunakan `localStorage` sehingga tetap tersedia setelah halaman di-refresh.
 
 ---
 
