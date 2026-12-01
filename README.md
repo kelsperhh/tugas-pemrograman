@@ -8,15 +8,59 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 
 | No | Nama Proyek | Folder | Live Demo | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **FreshRemind** | [`freshremind/`](./freshremind/README.md) | [Buka Website](https://freshremind.chalistahasya.workers.dev) | Website SaaS pencatat stok makanan & pengingat kedaluwarsa otomatis |
-| 2 | *Web 2* | *(belum ditambahkan)* | — | — |
-| 3 | *Web 3* | *(belum ditambahkan)* | — | — |
-| 4 | *Web 4* | *(belum ditambahkan)* | — | — |
-| 5 | *Web 5* | *(belum ditambahkan)* | — | — |
+| 1 | **SplitMate** — Pembagi Tagihan Otomatis | [`splitmate/`](./splitmate/) | https://splitmate.deanneisha8.workers.dev | ✅ Selesai |
+| 2 | *Website Kelompok 2* | `website-2/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
+| 3 | *Website Kelompok 3* | `website-3/` *(menunggu)* | — | ⏳ Dalam Pengembangan |
+| 4 | **WhatToCook** — Food & Recipe Finder | [`whattocook/`](./whattocook/) | https://whattocook.farahnajla15.workers.dev | ✅ Selesai |
+| 5 | **DailyEase** — Aplikasi Manajemen Kehidupan Pribadi Terpadu | [`dailyease/`](./dailyease/) | https://dailyease.chalistahasya.workers.dev | ✅ Selesai |
 
-## Cara Menjalankan Lokal
-Jalankan server statis sederhana dari folder root repository:
-```bash
-python3 -m http.server 8080
-```
-Lalu buka `http://localhost:8080/<nama-folder>/` di browser (contoh: `http://localhost:8080/freshremind/`).
+---
+
+### 1. SplitMate (`splitmate/`)
+
+**Deskripsi:** Aplikasi web pembagi tagihan (*split bill*) otomatis berbasis HTML, CSS, dan JavaScript vanilla (`localStorage`) untuk memudahkan perhitungan patungan makan atau jalan bersama teman.
+
+**Fitur Utama:**
+- **Daftar Teman** — Tambah dan hapus nama teman (maksimal 4 teman pada paket Free, tak terbatas pada paket Pro).
+- **Pesanan & Harga per Orang** — Catat item menu, harga, qty, serta pilih pemesan perorangan maupun patungan (*shared item*).
+- **Pajak, Service Charge & Penyesuaian** — Input persentase PPN/Pajak, Service Charge, Diskon, dan Biaya Tambahan yang dibagi proporsional sesuai pesanan masing-masing.
+- **Ringkasan Tagihan & Salin ke WhatsApp** — Rincian total per orang yang jelas lengkap dengan tombol *Copy to Clipboard* ke WhatsApp serta riwayat di `localStorage`.
+- **Monetisasi Freemium & Midtrans Sandbox** — Paket SplitMate Pro (Rp 15.000) membuka batas teman & riwayat tak terbatas, fitur scan/upload foto struk simulasi, ekspor rincian (`.TXT`/`.CSV`), serta modal checkout (QRIS, GoPay, Virtual Account) dengan konfigurasi `MIDTRANS_PAYMENT_LINK` dan mode simulasi sandbox.
+
+---
+
+### 4. WhatToCook (`whattocook/`)
+
+**Live URL:** https://whattocook.farahnajla15.workers.dev
+
+**Deskripsi:** Aplikasi web *Food & Recipe Finder* berbasis HTML, CSS, dan JavaScript vanilla (`localStorage`) untuk membantu pengguna menentukan menu makanan berdasarkan bahan yang tersedia di dapur sekaligus mengurangi bahan makanan terbuang (*zero-waste*).
+
+**Fitur Utama:**
+- **Input Bahan Makanan** — Tambah bahan secara manual dengan fitur *autocomplete*, input beberapa bahan sekaligus dipisah koma, tombol pilih cepat *Bahan Populer*, serta 3 preset cepat (*Isi Kulkas Anak Kos*, *Sisa Bahan Sarapan*, dan *Stok Sayur & Lauk*).
+- **Rekomendasi Menu Otomatis** — Mengurutkan 18 resep berdasarkan persentase kecocokan bahan (`Siap Masak! 100%`, `Kurang 1-2 bahan`, dll.) lengkap dengan ringkasan menu yang siap dimasak.
+- **Kategori & Filter Pencarian** — Filter kategori (`Sarapan`, `Makan Utama`, `Sup & Berkuah`, `Camilan`, `Minuman & Dessert`), pencarian nama menu atau bahan, filter tingkat kecocokan, serta prioritas masak cepat (≤ 15 menit).
+- **Resep Sederhana & Daftar Bahan** — Modal detail resep menampilkan daftar bahan yang dibutuhkan (membedakan bahan yang sudah tersedia dan yang masih perlu disiapkan), langkah memasak sederhana, serta *Tips Zero-Waste*.
+- **Favorit & Daftar Belanja** — Simpan resep favorit dan masukkan bahan yang kurang ke Daftar Belanja (`localStorage`) lengkap dengan fitur centang dan salin daftar.
+
+---
+
+### 5. DailyEase (`dailyease/`)
+
+**Live URL:** https://dailyease.chalistahasya.workers.dev
+
+**Deskripsi:** Platform web SaaS berbasis HTML, CSS, dan JavaScript vanilla (`localStorage`) untuk mengelola kebutuhan sehari-hari dalam satu tempat.
+
+**Fitur Utama:**
+- **Food Expiry Tracker** — Pemantauan tanggal kedaluwarsa makanan (Segar, Segera Kedaluwarsa, Kedaluwarsa).
+- **Maintenance Reminder** — Jadwal dan riwayat perawatan rutin barang harian.
+- **Packing Checklist** — Daftar barang bawaan yang dapat dicentang dan digunakan kembali.
+- **Product Care Guide** — Panduan simbol label pakaian dan perawatan barang pribadi.
+- **Pickup Reminder** — Pengingat jadwal dan lokasi pengambilan barang/jasa.
+- **Fitur Pendukung:** Smart Priority Dashboard, Quick Add, Weekly Life Overview, Digital Item Profile, Archive & History, serta halaman Checkout Manual Mode Demo (`dailyease/checkout.html`).
+
+---
+
+## Panduan Kontribusi Tim (Agar Tidak Tumpang Tindih)
+1. Buat folder baru di root repository sesuai nama proyek masing-masing (misal: `nama-website/`).
+2. Simpan semua file (`index.html`, `css/`, `js/`, dll.) di dalam folder tersebut menggunakan path relatif.
+3. Setelah selesai, tambahkan baris proyek kamu pada tabel **Daftar Proyek Website** di `README.md` ini.
