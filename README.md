@@ -18,6 +18,8 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 
 ### 1. SplitMate (`splitmate/`)
 
+**Live URL:** https://splitmate.deanneisha8.workers.dev
+
 **Deskripsi:** Aplikasi web pembagi tagihan (*split bill*) otomatis berbasis HTML, CSS, dan JavaScript vanilla (`localStorage`) untuk memudahkan perhitungan patungan makan atau jalan bersama teman.
 
 **Fitur Utama:**
@@ -26,6 +28,36 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 - **Pajak, Service Charge & Penyesuaian** — Input persentase PPN/Pajak, Service Charge, Diskon, dan Biaya Tambahan yang dibagi proporsional sesuai pesanan masing-masing.
 - **Ringkasan Tagihan & Salin ke WhatsApp** — Rincian total per orang yang jelas lengkap dengan tombol *Copy to Clipboard* ke WhatsApp serta riwayat di `localStorage`.
 - **Monetisasi Freemium & Midtrans Sandbox** — Paket SplitMate Pro (Rp 15.000) membuka batas teman & riwayat tak terbatas, fitur scan/upload foto struk simulasi, ekspor rincian (`.TXT`/`.CSV`), serta modal checkout (QRIS, GoPay, Virtual Account) dengan konfigurasi `MIDTRANS_PAYMENT_LINK` dan mode simulasi sandbox.
+
+---
+
+### 2. PlantPal (`plantpal/`)
+
+**Live URL:** https://rough-field-e829.rizkaapril47-8f5.workers.dev
+
+**Deskripsi:** Aplikasi web Pengelola Perawatan Tanaman berbasis HTML, CSS, dan JavaScript dengan penyimpanan `localStorage` untuk membantu pelajar, mahasiswa, dan pemula merawat tanaman secara terorganisasi, memantau jadwal penyiraman, serta mengetahui kebutuhan perawatan setiap tanaman.
+
+**Fitur Utama:**
+- **Dashboard:** Pesan sambutan sesuai waktu, ringkasan total tanaman, tanaman yang perlu disiram hari ini, tanaman terlambat disiram, serta jadwal penyiraman berikutnya. Dilengkapi daftar tanaman yang membutuhkan perhatian dan tombol **Sudah Disiram**.
+- **Tanaman Saya (CRUD + LocalStorage):** Menampilkan koleksi tanaman dalam bentuk kartu dengan fitur pencarian dan filter jenis/status. Pengguna dapat menambah, melihat detail, mengedit, dan menghapus tanaman dengan validasi formulir serta dialog konfirmasi. Data tersimpan otomatis di `localStorage` dan dilengkapi 5 contoh data tanaman awal.
+- **Jadwal Penyiraman:** Menghitung jadwal penyiraman berikutnya secara otomatis, mengelompokkan tanaman berdasarkan status **Terlambat Disiram**, **Perlu Disiram Hari Ini**, dan **Jadwal Penyiraman Mendatang**. Pengguna dapat mengatur frekuensi penyiraman dan memperbarui tanggal penyiraman melalui tombol **Sudah Disiram**.
+- **Tips Perawatan Tanaman:** Panduan untuk pemula mengenai **Penyiraman**, **Sinar Matahari**, **Tanah**, dan **Perawatan Dasar**, dilengkapi fitur pencarian dan filter kategori.
+
+---
+
+### 3. ReceiptBox (`receiptbox/`)
+
+**Live URL:** https://receiptbox.rikafbb.workers.dev/
+
+**Deskripsi:** Aplikasi web Digital Receipt & Warranty Organizer berbasis HTML, CSS, dan JavaScript vanilla dengan `localStorage` untuk membantu pengguna menyimpan struk belanja digital, mengelola informasi barang, serta memantau masa berlaku garansi agar bukti pembelian lebih terorganisir dan mudah ditemukan.
+
+**Fitur Utama:**
+- **Penyimpanan Struk Digital** — Tambahkan informasi barang dan simpan data struk belanja secara digital.
+- **Upload Foto Struk** — Unggah foto struk dengan dukungan format JPG, PNG, WEBP, dan GIF.
+- **Pencarian & Filter** — Cari struk berdasarkan nama barang serta filter berdasarkan status garansi.
+- **Pemantauan Garansi** — Tampilkan ringkasan garansi aktif, segera berakhir, dan kedaluwarsa.
+- **Detail & Hapus Struk** — Lihat detail struk dan hapus data yang tidak diperlukan.
+- **Persistensi Data** — Data tersimpan menggunakan `localStorage` sehingga tetap tersedia setelah halaman di-refresh.
 
 ---
 
@@ -57,36 +89,6 @@ Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah *
 - **Product Care Guide** — Panduan simbol label pakaian dan perawatan barang pribadi.
 - **Pickup Reminder** — Pengingat jadwal dan lokasi pengambilan barang/jasa.
 - **Fitur Pendukung:** Smart Priority Dashboard, Quick Add, Weekly Life Overview, Digital Item Profile, Archive & History, serta halaman Checkout Manual Mode Demo (`dailyease/checkout.html`).
-
----
-
-### 2. PlantPal (`plantpal/`)
-
-**Deskripsi:** Aplikasi web Pengelola Perawatan Tanaman berbasis HTML, CSS, dan JavaScript dengan penyimpanan `localStorage` untuk membantu pelajar, mahasiswa, dan pemula merawat tanaman secara terorganisasi, memantau jadwal penyiraman, serta mengetahui kebutuhan perawatan setiap tanaman.
-
-**Fitur Utama:**
-- **Dashboard:** Pesan sambutan sesuai waktu, ringkasan total tanaman, tanaman yang perlu disiram hari ini, tanaman terlambat disiram, serta jadwal penyiraman berikutnya. Dilengkapi daftar tanaman yang membutuhkan perhatian dan tombol **Sudah Disiram**.
-- **Tanaman Saya (CRUD + LocalStorage):** Menampilkan koleksi tanaman dalam bentuk kartu dengan fitur pencarian dan filter jenis/status. Pengguna dapat menambah, melihat detail, mengedit, dan menghapus tanaman dengan validasi formulir serta dialog konfirmasi. Data tersimpan otomatis di `localStorage` dan dilengkapi 5 contoh data tanaman awal.
-- **Jadwal Penyiraman:** Menghitung jadwal penyiraman berikutnya secara otomatis, mengelompokkan tanaman berdasarkan status **Terlambat Disiram**, **Perlu Disiram Hari Ini**, dan **Jadwal Penyiraman Mendatang**. Pengguna dapat mengatur frekuensi penyiraman dan memperbarui tanggal penyiraman melalui tombol **Sudah Disiram**.
-- **Tips Perawatan Tanaman:** Panduan untuk pemula mengenai **Penyiraman**, **Sinar Matahari**, **Tanah**, dan **Perawatan Dasar**, dilengkapi fitur pencarian dan filter kategori.
-
----
-
----
-
-### 3. ReceiptBox (`receiptbox/`)
-
-**Live URL:** — (https://receiptbox.rikafbb.workers.dev/)
-
-**Deskripsi:** Aplikasi web Digital Receipt & Warranty Organizer berbasis HTML, CSS, dan JavaScript vanilla dengan `localStorage` untuk membantu pengguna menyimpan struk belanja digital, mengelola informasi barang, serta memantau masa berlaku garansi agar bukti pembelian lebih terorganisir dan mudah ditemukan.
-
-**Fitur Utama:**
-- **Penyimpanan Struk Digital** — Tambahkan informasi barang dan simpan data struk belanja secara digital.
-- **Upload Foto Struk** — Unggah foto struk dengan dukungan format JPG, PNG, WEBP, dan GIF.
-- **Pencarian & Filter** — Cari struk berdasarkan nama barang serta filter berdasarkan status garansi.
-- **Pemantauan Garansi** — Tampilkan ringkasan garansi aktif, segera berakhir, dan kedaluwarsa.
-- **Detail & Hapus Struk** — Lihat detail struk dan hapus data yang tidak diperlukan.
-- **Persistensi Data** — Data tersimpan menggunakan `localStorage` sehingga tetap tersedia setelah halaman di-refresh.
 
 ---
 
