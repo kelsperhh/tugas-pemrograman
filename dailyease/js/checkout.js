@@ -122,6 +122,17 @@
     initFromQuery();
     updateSummary();
 
+    document.addEventListener('input', (e) => {
+      const rule = e.target && e.target.dataset && e.target.dataset.inputType;
+      if (rule === 'letters') {
+        const cleaned = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+        if (cleaned !== e.target.value) e.target.value = cleaned;
+      } else if (rule === 'numbers') {
+        const cleaned = e.target.value.replace(/\D/g, '');
+        if (cleaned !== e.target.value) e.target.value = cleaned;
+      }
+    });
+
     document.getElementById('orderIdDisplay').textContent = state.orderId;
 
     document.getElementById('planSelect').addEventListener('change', (e) => {

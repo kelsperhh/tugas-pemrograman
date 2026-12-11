@@ -112,7 +112,7 @@
                 </div>
                 <div class="form-group">
                   <label for="quickTitle">Nama Item / Kegiatan</label>
-                  <input id="quickTitle" class="form-control" type="text" placeholder="Contoh: Yogurt / Servis AC / Laundry" required />
+                  <input id="quickTitle" class="form-control" type="text" data-input-type="letters" placeholder="Contoh: Yogurt / Servis AC / Laundry (hanya huruf)" required />
                 </div>
                 <div class="form-row">
                   <div class="form-group">
@@ -120,8 +120,8 @@
                     <input id="quickDate" class="form-control" type="date" required />
                   </div>
                   <div class="form-group">
-                    <label for="quickExtra">Lokasi / Kategori</label>
-                    <input id="quickExtra" class="form-control" type="text" placeholder="Kulkas / Jl. Mawar" />
+                    <label id="quickExtraLabel" for="quickExtra">Kategori Makanan</label>
+                    <input id="quickExtra" class="form-control" type="text" placeholder="Contoh: Susu &amp; Olahan" />
                   </div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Tambah Cepat</button>
@@ -145,7 +145,7 @@
               <form id="foodForm">
                 <div class="form-group">
                   <label for="foodName">Nama Makanan / Minuman</label>
-                  <input id="foodName" class="form-control" type="text" placeholder="Contoh: Susu UHT, Roti Tawar" required />
+                  <input id="foodName" class="form-control" type="text" data-input-type="letters" placeholder="Contoh: Susu UHT, Roti Tawar (hanya huruf)" required />
                 </div>
                 <div class="form-row">
                   <div class="form-group">
@@ -194,11 +194,11 @@
               <form id="maintForm">
                 <div class="form-group">
                   <label for="maintItem">Nama Barang / Peralatan</label>
-                  <input id="maintItem" class="form-control" type="text" placeholder="Contoh: Motor Beat / AC Kamar / Galon Dispenser" required />
+                  <input id="maintItem" class="form-control" type="text" data-input-type="letters" placeholder="Contoh: Motor Beat / AC Kamar (hanya huruf)" required />
                 </div>
                 <div class="form-group">
                   <label for="maintTask">Jenis Perawatan</label>
-                  <input id="maintTask" class="form-control" type="text" placeholder="Contoh: Ganti Oli / Cuci Filter" required />
+                  <input id="maintTask" class="form-control" type="text" data-input-type="letters" placeholder="Contoh: Ganti Oli / Cuci Filter (hanya huruf)" required />
                 </div>
                 <div class="form-row">
                   <div class="form-group">
@@ -252,7 +252,7 @@
                 </div>
                 <div class="form-group">
                   <label for="packItem">Nama Barang</label>
-                  <input id="packItem" class="form-control" type="text" placeholder="Contoh: Charger Laptop, Obat Pribadi, KTP" required />
+                  <input id="packItem" class="form-control" type="text" data-input-type="letters" placeholder="Contoh: Charger Laptop, Obat Pribadi, KTP (hanya huruf)" required />
                 </div>
                 <button type="submit" class="btn btn-primary btn-block">Tambahkan ke Daftar</button>
               </form>
@@ -284,7 +284,7 @@
             <div class="form-row">
               <div class="form-group" style="margin-bottom: 0;">
                 <label for="careSearch">Cari Panduan / Simbol</label>
-                <input id="careSearch" class="form-control" type="text" placeholder="Cari: wol, setrika, pemutih, sepatu, laptop..." />
+                <input id="careSearch" class="form-control" type="text" data-input-type="letters" placeholder="Cari (hanya huruf): wol, setrika, pemutih, sepatu, laptop..." />
               </div>
               <div class="form-group" style="margin-bottom: 0;">
                 <label for="careCategory">Filter Kategori</label>
@@ -317,7 +317,7 @@
               <form id="pickupForm">
                 <div class="form-group">
                   <label for="pickupItem">Barang / Dokumen</label>
-                  <input id="pickupItem" class="form-control" type="text" placeholder="Contoh: Laundry Sepatu / Servis Laptop" required />
+                  <input id="pickupItem" class="form-control" type="text" data-input-type="letters" placeholder="Contoh: Laundry Sepatu / Servis Laptop (hanya huruf)" required />
                 </div>
                 <div class="form-group">
                   <label for="pickupLocation">Lokasi Pengambilan</label>

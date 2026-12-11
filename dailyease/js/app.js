@@ -591,15 +591,18 @@
     if (type === 'food') {
       const item = state.foods.find((f) => f.id === id);
       if (!item) return;
+      const foodCats = ['Susu & Olahan', 'Sayur & Buah', 'Daging & Protein', 'Bumbu & Kering', 'Minuman', 'Lainnya'];
       titleEl.textContent = 'Ubah Data Makanan';
       fieldsEl.innerHTML = `
         <div class="form-group">
           <label for="edFoodName">Nama Makanan</label>
-          <input id="edFoodName" class="form-control" type="text" value="${escapeHtml(item.name)}" required />
+          <input id="edFoodName" class="form-control" type="text" data-input-type="letters" value="${escapeHtml(item.name)}" required />
         </div>
         <div class="form-group">
           <label for="edFoodCat">Kategori</label>
-          <input id="edFoodCat" class="form-control" type="text" value="${escapeHtml(item.category)}" required />
+          <select id="edFoodCat" class="form-control">
+            ${foodCats.map((c) => `<option value="${escapeHtml(c)}" ${item.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+          </select>
         </div>
         <div class="form-group">
           <label for="edFoodExp">Tanggal Kedaluwarsa</label>
@@ -609,19 +612,28 @@
     } else if (type === 'maintenance') {
       const item = state.maintenances.find((m) => m.id === id);
       if (!item) return;
+      const intervals = ['Sekali', 'Bulanan', '3 Bulanan', '6 Bulanan'];
       titleEl.textContent = 'Ubah Jadwal Perawatan';
       fieldsEl.innerHTML = `
         <div class="form-group">
           <label for="edMaintItem">Nama Barang</label>
-          <input id="edMaintItem" class="form-control" type="text" value="${escapeHtml(item.item)}" required />
+          <input id="edMaintItem" class="form-control" type="text" data-input-type="letters" value="${escapeHtml(item.item)}" required />
         </div>
         <div class="form-group">
           <label for="edMaintTask">Jenis Perawatan</label>
-          <input id="edMaintTask" class="form-control" type="text" value="${escapeHtml(item.task)}" required />
+          <input id="edMaintTask" class="form-control" type="text" data-input-type="letters" value="${escapeHtml(item.task)}" required />
         </div>
-        <div class="form-group">
-          <label for="edMaintDue">Tanggal Tenggat</label>
-          <input id="edMaintDue" class="form-control" type="date" value="${escapeHtml(item.due)}" required />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edMaintDue">Tanggal Tenggat</label>
+            <input id="edMaintDue" class="form-control" type="date" value="${escapeHtml(item.due)}" required />
+          </div>
+          <div class="form-group">
+            <label for="edMaintInterval">Siklus Rutin</label>
+            <select id="edMaintInterval" class="form-control">
+              ${intervals.map((iv) => `<option value="${escapeHtml(iv)}" ${item.interval === iv ? 'selected' : ''}>${escapeHtml(iv)}</option>`).join('')}
+            </select>
+          </div>
         </div>
       `;
     } else if (type === 'pickup') {
@@ -631,7 +643,7 @@
       fieldsEl.innerHTML = `
         <div class="form-group">
           <label for="edPickItem">Barang / Dokumen</label>
-          <input id="edPickItem" class="form-control" type="text" value="${escapeHtml(item.item)}" required />
+          <input id="edPickItem" class="form-control" type="text" data-input-type="letters" value="${escapeHtml(item.item)}" required />
         </div>
         <div class="form-group">
           <label for="edPickLoc">Lokasi</label>
@@ -681,6 +693,36 @@
 
   // ---------- Initialize Events ----------
   function init() {
+    document.addEventListener('input', (e) => {
+      const rule = e.target && e.target.dataset && e.target.dataset.inputType;
+      if (rule === 'letters') {
+        const cleaned = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+        if (cleaned !== e.target.value) e.target.value = cleaned;
+      } else if (rule === 'numbers') {
+        const cleaned = e.target.value.replace(/\D/g, '');
+        if (cleaned !== e.target.value) e.target.value = cleaned;
+      }
+    });
+
+    const quickTypeEl = document.getElementById('quickType');
+    const quickExtraLabel = document.getElementById('quickExtraLabel');
+    const quickExtraInput = document.getElementById('quickExtra');
+    if (quickTypeEl && quickExtraLabel && quickExtraInput) {
+      quickTypeEl.addEventListener('change', () => {
+        const val = quickTypeEl.value;
+        if (val === 'food') {
+          quickExtraLabel.textContent = 'Kategori Makanan';
+          quickExtraInput.placeholder = 'Contoh: Susu & Olahan';
+        } else if (val === 'maintenance') {
+          quickExtraLabel.textContent = 'Jenis Perawatan';
+          quickExtraInput.placeholder = 'Contoh: Ganti Oli / Cuci Filter';
+        } else {
+          quickExtraLabel.textContent = 'Lokasi Pengambilan';
+          quickExtraInput.placeholder = 'Contoh: ShoesClean Jl. Merdeka';
+        }
+      });
+    }
+
     document.getElementById('quickDate').value = getTodayISO(2);
     document.getElementById('foodExpiry').value = getTodayISO(3);
     document.getElementById('maintDue').value = getTodayISO(7);
@@ -862,6 +904,7 @@
           item.item = document.getElementById('edMaintItem').value.trim();
           item.task = document.getElementById('edMaintTask').value.trim();
           item.due = document.getElementById('edMaintDue').value;
+          item.interval = document.getElementById('edMaintInterval').value;
         }
       } else if (type === 'pickup') {
         const item = state.pickups.find((p) => p.id === id);

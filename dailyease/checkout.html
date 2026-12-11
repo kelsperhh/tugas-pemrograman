@@ -75,7 +75,8 @@
                   id="buyerName"
                   class="form-control"
                   type="text"
-                  placeholder="Contoh: Chalista Hasya"
+                  data-input-type="letters"
+                  placeholder="Contoh: Chalista Hasya (hanya huruf)"
                   required
                 />
                 <div id="errName" class="error-text hidden"></div>
@@ -100,7 +101,11 @@
                     id="buyerWhatsapp"
                     class="form-control"
                     type="tel"
-                    placeholder="081234567890"
+                    inputmode="numeric"
+                    data-input-type="numbers"
+                    pattern="[0-9]+"
+                    maxlength="15"
+                    placeholder="081234567890 (hanya angka)"
                     required
                   />
                   <div id="errWhatsapp" class="error-text hidden"></div>
