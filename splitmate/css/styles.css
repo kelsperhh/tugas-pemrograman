@@ -183,6 +183,12 @@ h4,
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.18s var(--bounce), opacity 0.15s ease;
+}
+
+.plan-badge:hover {
+  transform: translateY(-1px);
 }
 
 .plan-free {
@@ -566,6 +572,11 @@ input.input-invalid:focus {
   text-decoration: underline;
 }
 
+.btn svg,
+.badge-mini-pro {
+  pointer-events: none;
+}
+
 .badge-mini-pro {
   display: inline-flex;
   align-items: center;
@@ -589,6 +600,17 @@ input.input-invalid:focus {
   letter-spacing: 0.04em;
   background: linear-gradient(135deg, #7c3aed, #a855f7);
   color: #ffffff;
+}
+
+.badge-pro-btn {
+  border: none;
+  cursor: pointer;
+  transition: transform 0.18s var(--bounce), box-shadow 0.16s ease;
+}
+
+.badge-pro-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
 }
 
 /* Friends List Chips (Playful Pill + Bounce) */
@@ -1377,6 +1399,13 @@ input.input-invalid:focus {
 .checkout-section {
   padding-top: 8px;
   padding-bottom: 64px;
+  scroll-margin-top: 90px;
+}
+
+.checkout-section.checkout-highlight .checkout-step-panel:not(.hidden),
+.checkout-section.checkout-highlight .checkout-summary-card {
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.25), var(--shadow-card);
+  border-color: var(--pro);
 }
 
 .checkout-section-header {

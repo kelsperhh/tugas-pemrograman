@@ -16,7 +16,8 @@
     selectedFriendIdsForForm: new Set(),
     editingItemId: null,
     scannedResult: null,
-    toastTimer: null
+    toastTimer: null,
+    highlightTimer: null
   };
 
   // Cached DOM references
@@ -282,11 +283,19 @@
   }
 
   function scrollToCheckout(reasonText) {
-    if (reasonText) {
-      showToast(reasonText);
-    }
+    showToast(reasonText || "Pilih paket SplitMate Pro dan selesaikan checkout manual di bawah.");
     if (els.checkoutSection) {
       els.checkoutSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      els.checkoutSection.classList.add("checkout-highlight");
+      clearTimeout(state.highlightTimer);
+      state.highlightTimer = setTimeout(() => {
+        els.checkoutSection.classList.remove("checkout-highlight");
+      }, 1500);
+      const focusTarget =
+        state.checkout.step === 6 ? els.btnNewOrder : els.checkoutPlanSelect;
+      if (focusTarget && typeof focusTarget.focus === "function") {
+        focusTarget.focus({ preventScroll: true });
+      }
     }
   }
 
