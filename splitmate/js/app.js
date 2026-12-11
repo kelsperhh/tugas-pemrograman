@@ -9,16 +9,20 @@
   const state = {
     bill: Storage.loadDraftBill(),
     history: Storage.loadHistory(),
-    isPro: Storage.loadIsPro(),
+    isPro: false,
+    checkout: Storage.loadCheckoutState(),
+    proofPreviewUrl: "",
+    proofFileSelected: false,
     selectedFriendIdsForForm: new Set(),
     editingItemId: null,
-    selectedPaymentMethod: "qris",
     scannedResult: null,
     toastTimer: null
   };
 
   // Cached DOM references
   const els = {
+    calculatorSection: document.getElementById("calculatorSection"),
+    checkoutSection: document.getElementById("checkoutSection"),
     planBadge: document.getElementById("planBadge"),
     btnLoadSample: document.getElementById("btnLoadSample"),
     btnResetBill: document.getElementById("btnResetBill"),
@@ -31,6 +35,7 @@
     friendLimitInfo: document.getElementById("friendLimitInfo"),
     friendForm: document.getElementById("friendForm"),
     friendNameInput: document.getElementById("friendNameInput"),
+    friendNameError: document.getElementById("friendNameError"),
     friendsEmpty: document.getElementById("friendsEmpty"),
     friendsList: document.getElementById("friendsList"),
     freeFriendBanner: document.getElementById("freeFriendBanner"),
@@ -39,7 +44,9 @@
     itemForm: document.getElementById("itemForm"),
     itemName: document.getElementById("itemName"),
     itemPrice: document.getElementById("itemPrice"),
+    itemPriceError: document.getElementById("itemPriceError"),
     itemQty: document.getElementById("itemQty"),
+    itemQtyError: document.getElementById("itemQtyError"),
     btnSelectAllFriends: document.getElementById("btnSelectAllFriends"),
     btnClearFriends: document.getElementById("btnClearFriends"),
     itemFriendSelector: document.getElementById("itemFriendSelector"),
@@ -52,7 +59,9 @@
     taxPercent: document.getElementById("taxPercent"),
     servicePercent: document.getElementById("servicePercent"),
     discountAmount: document.getElementById("discountAmount"),
+    discountAmountError: document.getElementById("discountAmountError"),
     extraFeeAmount: document.getElementById("extraFeeAmount"),
+    extraFeeAmountError: document.getElementById("extraFeeAmountError"),
 
     summarySubtitle: document.getElementById("summarySubtitle"),
     grandTotalValue: document.getElementById("grandTotalValue"),
@@ -81,15 +90,63 @@
 
     proPromoCard: document.getElementById("proPromoCard"),
     btnOpenUpgradeCard: document.getElementById("btnOpenUpgradeCard"),
-    proActiveCard: document.getElementById("proActiveCard"),
-    btnDowngradeDemo: document.getElementById("btnDowngradeDemo"),
+    proPendingCard: document.getElementById("proPendingCard"),
+    proPendingDesc: document.getElementById("proPendingDesc"),
+    btnJumpToOrderStatus: document.getElementById("btnJumpToOrderStatus"),
 
-    upgradeModal: document.getElementById("upgradeModal"),
-    upgradeReasonText: document.getElementById("upgradeReasonText"),
-    paymentPreviewBox: document.getElementById("paymentPreviewBox"),
-    midtransPaymentAnchor: document.getElementById("midtransPaymentAnchor"),
-    btnPayMidtrans: document.getElementById("btnPayMidtrans"),
-    btnSimulatePayment: document.getElementById("btnSimulatePayment"),
+    // Checkout flow elements
+    planCardsGrid: document.getElementById("planCardsGrid"),
+    checkoutPlanSelect: document.getElementById("checkoutPlanSelect"),
+    checkoutMemberSelect: document.getElementById("checkoutMemberSelect"),
+    checkoutMethodSelect: document.getElementById("checkoutMethodSelect"),
+    checkoutQtyInput: document.getElementById("checkoutQtyInput"),
+    checkoutQtyError: document.getElementById("checkoutQtyError"),
+    btnToStep2: document.getElementById("btnToStep2"),
+
+    step2SummaryDetail: document.getElementById("step2SummaryDetail"),
+    btnBackToStep1: document.getElementById("btnBackToStep1"),
+    btnToStep3: document.getElementById("btnToStep3"),
+
+    buyerForm: document.getElementById("buyerForm"),
+    buyerName: document.getElementById("buyerName"),
+    buyerNameError: document.getElementById("buyerNameError"),
+    buyerEmail: document.getElementById("buyerEmail"),
+    buyerEmailError: document.getElementById("buyerEmailError"),
+    buyerWhatsapp: document.getElementById("buyerWhatsapp"),
+    buyerWhatsappError: document.getElementById("buyerWhatsappError"),
+    btnBackToStep2: document.getElementById("btnBackToStep2"),
+
+    step4MethodSelect: document.getElementById("step4MethodSelect"),
+    step4TotalAmount: document.getElementById("step4TotalAmount"),
+    step4InstructionBox: document.getElementById("step4InstructionBox"),
+    btnBackToStep3: document.getElementById("btnBackToStep3"),
+    btnToStep5: document.getElementById("btnToStep5"),
+
+    proofUploadForm: document.getElementById("proofUploadForm"),
+    paymentProofInput: document.getElementById("paymentProofInput"),
+    proofDropText: document.getElementById("proofDropText"),
+    proofPreviewImg: document.getElementById("proofPreviewImg"),
+    proofUploadError: document.getElementById("proofUploadError"),
+    proofNoteInput: document.getElementById("proofNoteInput"),
+    waMessagePreview: document.getElementById("waMessagePreview"),
+    btnConfirmViaWhatsApp: document.getElementById("btnConfirmViaWhatsApp"),
+    btnCopyCheckoutWa: document.getElementById("btnCopyCheckoutWa"),
+    btnBackToStep4: document.getElementById("btnBackToStep4"),
+
+    orderStatusBadge: document.getElementById("orderStatusBadge"),
+    orderReceivedReceipt: document.getElementById("orderReceivedReceipt"),
+    btnNewOrder: document.getElementById("btnNewOrder"),
+    btnBackToCalculator: document.getElementById("btnBackToCalculator"),
+
+    sidebarOrderStatusPill: document.getElementById("sidebarOrderStatusPill"),
+    summaryPlanName: document.getElementById("summaryPlanName"),
+    summaryPlanUnitPrice: document.getElementById("summaryPlanUnitPrice"),
+    summaryMemberCount: document.getElementById("summaryMemberCount"),
+    summaryDurationCount: document.getElementById("summaryDurationCount"),
+    summaryPaymentMethod: document.getElementById("summaryPaymentMethod"),
+    summaryBuyerRow: document.getElementById("summaryBuyerRow"),
+    summaryBuyerName: document.getElementById("summaryBuyerName"),
+    summaryCheckoutTotal: document.getElementById("summaryCheckoutTotal"),
 
     scanModal: document.getElementById("scanModal"),
     scanDropzone: document.getElementById("scanDropzone"),
@@ -130,7 +187,92 @@
     Storage.saveDraftBill(state.bill);
   }
 
-  // ---------- Modals ----------
+  // ---------- Input Validation Helpers (Huruf vs Angka) ----------
+  function setFieldError(inputEl, errorEl, message) {
+    if (inputEl) inputEl.classList.add("input-invalid");
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.remove("hidden");
+    }
+  }
+
+  function clearFieldError(inputEl, errorEl) {
+    if (inputEl) inputEl.classList.remove("input-invalid");
+    if (errorEl) {
+      errorEl.textContent = "";
+      errorEl.classList.add("hidden");
+    }
+  }
+
+  function bindLettersOnlyInput(inputEl, errorEl, onChange) {
+    inputEl.addEventListener("input", () => {
+      const raw = inputEl.value;
+      const filtered = raw.replace(/[^A-Za-z\s]/g, "");
+      if (raw !== filtered) {
+        inputEl.value = filtered;
+        setFieldError(inputEl, errorEl, "Hanya boleh huruf");
+      } else {
+        clearFieldError(inputEl, errorEl);
+      }
+      if (typeof onChange === "function") onChange(inputEl.value);
+    });
+  }
+
+  function bindDigitsOnlyInput(inputEl, errorEl, onChange) {
+    inputEl.addEventListener("input", () => {
+      const raw = inputEl.value;
+      const filtered = raw.replace(/[^0-9]/g, "");
+      if (raw !== filtered) {
+        inputEl.value = filtered;
+        setFieldError(inputEl, errorEl, "Hanya boleh angka");
+      } else {
+        clearFieldError(inputEl, errorEl);
+      }
+      if (typeof onChange === "function") onChange(inputEl.value);
+    });
+  }
+
+  function validateLettersField(inputEl, errorEl, emptyMessage) {
+    const raw = inputEl.value;
+    if (/[^A-Za-z\s]/.test(raw)) {
+      inputEl.value = raw.replace(/[^A-Za-z\s]/g, "");
+      setFieldError(inputEl, errorEl, "Hanya boleh huruf");
+      return false;
+    }
+    if (!raw.trim()) {
+      setFieldError(inputEl, errorEl, emptyMessage);
+      return false;
+    }
+    clearFieldError(inputEl, errorEl);
+    return true;
+  }
+
+  function validateDigitsField(inputEl, errorEl, opts) {
+    const raw = inputEl.value;
+    if (/[^0-9]/.test(raw)) {
+      inputEl.value = raw.replace(/[^0-9]/g, "");
+      setFieldError(inputEl, errorEl, "Hanya boleh angka");
+      return false;
+    }
+    const clean = raw.trim();
+    if (!clean) {
+      setFieldError(inputEl, errorEl, opts.emptyMessage || "Field wajib diisi.");
+      return false;
+    }
+    if (opts.minLength && clean.length < opts.minLength) {
+      setFieldError(inputEl, errorEl, opts.minLengthMessage || `Minimal ${opts.minLength} digit.`);
+      return false;
+    }
+    const num = Number(clean);
+    if (opts.minValue !== undefined && (!Number.isFinite(num) || num < opts.minValue)) {
+      setFieldError(inputEl, errorEl, opts.minValueMessage || `Nilai minimal ${opts.minValue}.`);
+      return false;
+    }
+    clearFieldError(inputEl, errorEl);
+    return true;
+  }
+
+  // ---------- Modals & Navigation ----------
   function openModal(modalEl) {
     modalEl.classList.remove("hidden");
   }
@@ -139,65 +281,31 @@
     modalEl.classList.add("hidden");
   }
 
-  function openUpgradeModal(reasonText) {
-    els.upgradeReasonText.textContent =
-      reasonText ||
-      "Nikmati jumlah teman tak terbatas, riwayat tanpa batas, scan foto struk, dan ekspor rincian.";
-    els.midtransPaymentAnchor.href = Config.MIDTRANS_PAYMENT_LINK;
-    els.midtransPaymentAnchor.textContent = Config.MIDTRANS_PAYMENT_LINK;
-    els.btnPayMidtrans.href = Config.MIDTRANS_PAYMENT_LINK;
-    renderPaymentPreview();
-    openModal(els.upgradeModal);
-  }
-
-  function renderPaymentPreview() {
-    const method = state.selectedPaymentMethod;
-    document.querySelectorAll(".payment-method-card").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.method === method);
-    });
-
-    if (method === "qris") {
-      els.paymentPreviewBox.innerHTML = `
-        <strong>QRIS Midtrans Sandbox</strong>
-        <p style="margin:4px 0 0;color:#475569;">
-          Scan QR melalui aplikasi e-wallet atau mobile banking apa saja (OVO, DANA, ShopeePay, BCA, Mandiri). Nominal otomatis: <strong>Rp 15.000</strong>.
-        </p>
-      `;
-    } else if (method === "gopay") {
-      els.paymentPreviewBox.innerHTML = `
-        <strong>GoPay Instant (Sandbox)</strong>
-        <p style="margin:4px 0 0;color:#475569;">
-          Anda akan diarahkan ke aplikasi Gojek / halaman Midtrans GoPay Simulator untuk menyelesaikan pembayaran <strong>Rp 15.000</strong>.
-        </p>
-      `;
-    } else {
-      els.paymentPreviewBox.innerHTML = `
-        <strong>Virtual Account (BCA / BNI / Mandiri)</strong>
-        <p style="margin:4px 0 0;color:#475569;">
-          Kode VA Sandbox: <code>8801 0812 3456 7890</code> &bull; Total: <strong>Rp 15.000</strong>. Verifikasi otomatis oleh Midtrans.
-        </p>
-      `;
+  function scrollToCheckout(reasonText) {
+    if (reasonText) {
+      showToast(reasonText);
+    }
+    if (els.checkoutSection) {
+      els.checkoutSection.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
   // ---------- Rendering ----------
   function renderPlanStatus() {
-    if (state.isPro) {
-      els.planBadge.textContent = "PRO ✨";
-      els.planBadge.className = "plan-badge plan-pro";
-      els.btnUpgradeHeader.classList.add("hidden");
+    const isPending = state.checkout.orderStatus === "Menunggu konfirmasi pembayaran";
+    els.planBadge.textContent = isPending ? "MENUNGGU KONFIRMASI" : "FREE";
+    els.planBadge.className = isPending ? "plan-badge plan-pending" : "plan-badge plan-free";
+    els.btnUpgradeHeader.classList.remove("hidden");
+    els.scanProBadge.classList.remove("hidden");
+    document.querySelectorAll(".export-pro-badge").forEach((b) => b.classList.remove("hidden"));
+
+    if (isPending) {
       els.proPromoCard.classList.add("hidden");
-      els.proActiveCard.classList.remove("hidden");
-      els.scanProBadge.classList.add("hidden");
-      document.querySelectorAll(".export-pro-badge").forEach((b) => b.classList.add("hidden"));
+      els.proPendingCard.classList.remove("hidden");
+      els.proPendingDesc.textContent = `Pesanan ${state.checkout.orderId} sedang berstatus "Menunggu konfirmasi pembayaran" (Mode demo, bukan pembayaran sungguhan).`;
     } else {
-      els.planBadge.textContent = "FREE";
-      els.planBadge.className = "plan-badge plan-free";
-      els.btnUpgradeHeader.classList.remove("hidden");
       els.proPromoCard.classList.remove("hidden");
-      els.proActiveCard.classList.add("hidden");
-      els.scanProBadge.classList.remove("hidden");
-      document.querySelectorAll(".export-pro-badge").forEach((b) => b.classList.remove("hidden"));
+      els.proPendingCard.classList.add("hidden");
     }
   }
 
@@ -210,8 +318,12 @@
     }
     els.taxPercent.value = state.bill.taxPercent;
     els.servicePercent.value = state.bill.servicePercent;
-    els.discountAmount.value = state.bill.discountAmount;
-    els.extraFeeAmount.value = state.bill.extraFeeAmount;
+    if (document.activeElement !== els.discountAmount) {
+      els.discountAmount.value = state.bill.discountAmount;
+    }
+    if (document.activeElement !== els.extraFeeAmount) {
+      els.extraFeeAmount.value = state.bill.extraFeeAmount;
+    }
 
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       const targetId = btn.dataset.target;
@@ -577,19 +689,20 @@
     renderItems();
     renderSummary();
     renderHistory();
+    renderCheckoutAll();
   }
 
   // ---------- Friend Actions ----------
   function addFriend(name) {
-    const clean = name.trim();
-    if (!clean) {
-      showToast("Masukkan nama teman terlebih dahulu.");
+    if (!validateLettersField(els.friendNameInput, els.friendNameError, "Masukkan nama teman (hanya huruf).")) {
+      showToast(els.friendNameError.textContent);
       return;
     }
+    const clean = els.friendNameInput.value.trim();
 
     if (!state.isPro && state.bill.friends.length >= Config.FREE_MAX_FRIENDS) {
-      openUpgradeModal(
-        `Paket Free maksimal ${Config.FREE_MAX_FRIENDS} teman. Upgrade ke SplitMate Pro (Rp 15.000) untuk menambah teman tanpa batas!`
+      scrollToCheckout(
+        `Paket Free maksimal ${Config.FREE_MAX_FRIENDS} teman. Silakan pilih paket di Checkout Manual di bawah.`
       );
       return;
     }
@@ -638,6 +751,8 @@
     els.itemName.value = "";
     els.itemPrice.value = "";
     els.itemQty.value = 1;
+    clearFieldError(els.itemPrice, els.itemPriceError);
+    clearFieldError(els.itemQty, els.itemQtyError);
     els.btnSubmitItem.textContent = "+ Tambah Pesanan";
     els.btnCancelEditItem.classList.add("hidden");
     updateItemSubtotalPreview();
@@ -670,17 +785,28 @@
 
   function submitItemForm() {
     const name = els.itemName.value.trim();
-    const price = Number(els.itemPrice.value);
-    const qty = Math.max(1, parseInt(els.itemQty.value, 10) || 1);
+    const isPriceValid = validateDigitsField(els.itemPrice, els.itemPriceError, {
+      minValue: 1,
+      emptyMessage: "Masukkan harga item (hanya angka).",
+      minValueMessage: "Harga item minimal Rp 1."
+    });
+    const isQtyValid = validateDigitsField(els.itemQty, els.itemQtyError, {
+      minValue: 1,
+      emptyMessage: "Jumlah wajib diisi (hanya angka).",
+      minValueMessage: "Jumlah minimal 1."
+    });
 
     if (!name) {
       showToast("Nama menu/item tidak boleh kosong.");
       return;
     }
-    if (!Number.isFinite(price) || price <= 0) {
-      showToast("Masukkan harga item yang valid (> 0).");
+    if (!isPriceValid || !isQtyValid) {
+      showToast("Periksa kembali harga dan jumlah (hanya boleh angka).");
       return;
     }
+
+    const price = Number(els.itemPrice.value);
+    const qty = Math.max(1, parseInt(els.itemQty.value, 10) || 1);
     if (state.bill.friends.length === 0) {
       showToast("Tambahkan minimal 1 teman terlebih dahulu.");
       return;
@@ -761,8 +887,8 @@
     }
 
     if (!state.isPro && state.history.length >= Config.FREE_MAX_HISTORY) {
-      openUpgradeModal(
-        `Paket Free maksimal menyimpan ${Config.FREE_MAX_HISTORY} riwayat split bill. Upgrade ke Pro untuk riwayat tak terbatas!`
+      scrollToCheckout(
+        `Paket Free maksimal ${Config.FREE_MAX_HISTORY} riwayat. Pilih paket di Checkout Manual untuk akses lebih lanjut.`
       );
       return;
     }
@@ -830,8 +956,8 @@
 
   function handleExport(format) {
     if (!state.isPro) {
-      openUpgradeModal(
-        "Fitur ekspor rincian ke file (.TXT / .CSV) khusus untuk pengguna SplitMate Pro (Rp 15.000)."
+      scrollToCheckout(
+        "Fitur ekspor (.TXT / .CSV) memerlukan paket berbayar. Silakan selesaikan checkout manual di bawah."
       );
       return;
     }
@@ -999,6 +1125,401 @@
     showToast(`${state.scannedResult.items.length} item dari struk berhasil dimasukkan!`);
   }
 
+  // ---------- Manual Checkout Flow (No Backend / Demo Mode) ----------
+  function persistCheckout() {
+    Storage.saveCheckoutState(state.checkout);
+  }
+
+  function getCheckoutComputation() {
+    const plans = Config.CHECKOUT_PLANS;
+    const plan = plans.find((p) => p.id === state.checkout.planId) || plans[0];
+    const methods = Config.PAYMENT_METHODS;
+    const method = methods.find((m) => m.id === state.checkout.paymentMethod) || methods[0];
+    const memberCount = Math.max(1, Number(state.checkout.memberCount) || 1);
+    const durationMonths = Math.max(1, Number(state.checkout.durationMonths) || 1);
+    const totalAmount = plan.price * memberCount * durationMonths;
+    return { plan, method, memberCount, durationMonths, totalAmount };
+  }
+
+  function populateCheckoutDropdowns() {
+    els.checkoutPlanSelect.innerHTML = "";
+    Config.CHECKOUT_PLANS.forEach((plan) => {
+      const opt = document.createElement("option");
+      opt.value = plan.id;
+      opt.textContent = `${plan.name} — ${Calc.formatRp(plan.price)} ${plan.unitLabel}`;
+      els.checkoutPlanSelect.appendChild(opt);
+    });
+
+    els.checkoutMemberSelect.innerHTML = "";
+    Config.MEMBER_COUNT_OPTIONS.forEach((count) => {
+      const opt = document.createElement("option");
+      opt.value = String(count);
+      opt.textContent = `${count} Anggota`;
+      els.checkoutMemberSelect.appendChild(opt);
+    });
+
+    [els.checkoutMethodSelect, els.step4MethodSelect].forEach((selectEl) => {
+      selectEl.innerHTML = "";
+      Config.PAYMENT_METHODS.forEach((method) => {
+        const opt = document.createElement("option");
+        opt.value = method.id;
+        opt.textContent = method.label;
+        selectEl.appendChild(opt);
+      });
+    });
+  }
+
+  function renderPlanCards() {
+    els.planCardsGrid.innerHTML = "";
+    Config.CHECKOUT_PLANS.forEach((plan) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      const isActive = plan.id === state.checkout.planId;
+      card.className = `plan-card${isActive ? " active" : ""}`;
+      card.setAttribute("role", "radio");
+      card.setAttribute("aria-checked", String(isActive));
+
+      const top = document.createElement("div");
+      const badge = document.createElement("span");
+      badge.className = "plan-card-badge";
+      badge.textContent = plan.badge;
+
+      const nameEl = document.createElement("h4");
+      nameEl.className = "plan-card-name";
+      nameEl.textContent = plan.name;
+
+      const descEl = document.createElement("p");
+      descEl.className = "plan-card-desc";
+      descEl.textContent = plan.description;
+
+      top.append(badge, nameEl, descEl);
+
+      const priceEl = document.createElement("div");
+      priceEl.className = "plan-card-price";
+      priceEl.innerHTML = `${Calc.formatRp(plan.price)} <small>${plan.unitLabel}</small>`;
+
+      card.append(top, priceEl);
+      card.addEventListener("click", () => {
+        state.checkout.planId = plan.id;
+        persistCheckout();
+        renderCheckoutAll();
+      });
+
+      els.planCardsGrid.appendChild(card);
+    });
+  }
+
+  function syncCheckoutInputsFromState() {
+    els.checkoutPlanSelect.value = state.checkout.planId;
+    els.checkoutMemberSelect.value = String(state.checkout.memberCount);
+    els.checkoutMethodSelect.value = state.checkout.paymentMethod;
+    els.step4MethodSelect.value = state.checkout.paymentMethod;
+
+    if (document.activeElement !== els.checkoutQtyInput) {
+      els.checkoutQtyInput.value = String(state.checkout.durationMonths);
+    }
+    if (document.activeElement !== els.buyerName) {
+      els.buyerName.value = state.checkout.buyer.name;
+    }
+    if (document.activeElement !== els.buyerEmail) {
+      els.buyerEmail.value = state.checkout.buyer.email;
+    }
+    if (document.activeElement !== els.buyerWhatsapp) {
+      els.buyerWhatsapp.value = state.checkout.buyer.whatsapp;
+    }
+  }
+
+  function buildCheckoutWhatsAppMessage() {
+    const info = getCheckoutComputation();
+    const buyerName = state.checkout.buyer.name.trim() || "-";
+    const buyerEmail = state.checkout.buyer.email.trim() || "-";
+    const buyerWa = state.checkout.buyer.whatsapp.trim() || "-";
+
+    return [
+      "Halo Admin SplitMate, saya ingin konfirmasi pembayaran pesanan:",
+      `- Paket: ${info.plan.name} (${info.memberCount} Anggota x ${info.durationMonths} Bulan)`,
+      `- Total Harga: ${Calc.formatRp(info.totalAmount)}`,
+      `- Nama Pembeli: ${buyerName}`,
+      `- Email: ${buyerEmail}`,
+      `- No. WhatsApp: ${buyerWa}`,
+      `- Metode Pembayaran: ${info.method.label}`,
+      "Status: Menunggu konfirmasi pembayaran (Mode demo, bukan pembayaran sungguhan)."
+    ].join("\n");
+  }
+
+  function renderCheckoutSummary() {
+    const info = getCheckoutComputation();
+    const isPending = state.checkout.orderStatus === "Menunggu konfirmasi pembayaran";
+
+    els.summaryPlanName.textContent = info.plan.name;
+    els.summaryPlanUnitPrice.textContent = `${Calc.formatRp(info.plan.price)} ${info.plan.unitLabel}`;
+    els.summaryMemberCount.textContent = `${info.memberCount} Anggota`;
+    els.summaryDurationCount.textContent = `${info.durationMonths} Bulan`;
+    els.summaryPaymentMethod.textContent = info.method.label;
+    els.summaryCheckoutTotal.textContent = Calc.formatRp(info.totalAmount);
+
+    const buyerName = state.checkout.buyer.name.trim();
+    els.summaryBuyerRow.classList.toggle("hidden", !buyerName);
+    els.summaryBuyerName.textContent = buyerName || "-";
+
+    els.sidebarOrderStatusPill.textContent = isPending
+      ? "Menunggu konfirmasi pembayaran"
+      : "Draft Pesanan";
+    els.sidebarOrderStatusPill.classList.toggle("pending", isPending);
+
+    // Step 2 review detail
+    els.step2SummaryDetail.innerHTML = "";
+    const rows = [
+      ["Paket Dipilih", info.plan.name],
+      ["Harga Satuan", `${Calc.formatRp(info.plan.price)} ${info.plan.unitLabel}`],
+      ["Jumlah Anggota", `${info.memberCount} Anggota`],
+      ["Durasi / Jumlah", `${info.durationMonths} Bulan`],
+      ["Metode Pembayaran", info.method.label],
+      ["Total Harga", Calc.formatRp(info.totalAmount)]
+    ];
+    rows.forEach(([label, val], idx) => {
+      const row = document.createElement("div");
+      row.className = `review-row${idx === rows.length - 1 ? " total-row" : ""}`;
+      const k = document.createElement("span");
+      k.textContent = label;
+      const v = document.createElement("strong");
+      v.textContent = val;
+      row.append(k, v);
+      els.step2SummaryDetail.appendChild(row);
+    });
+  }
+
+  function renderStep4Instructions() {
+    const info = getCheckoutComputation();
+    els.step4TotalAmount.textContent = Calc.formatRp(info.totalAmount);
+    els.step4InstructionBox.innerHTML = "";
+
+    const title = document.createElement("h4");
+    title.className = "instruction-title";
+
+    const desc = document.createElement("p");
+    desc.className = "instruction-desc";
+
+    if (info.method.id === "transfer") {
+      title.textContent = "Instruksi Transfer Bank";
+      desc.textContent = `Silakan transfer sesuai nominal ${Calc.formatRp(
+        info.totalAmount
+      )} ke rekening placeholder berikut:`;
+
+      const tokenBox = document.createElement("div");
+      tokenBox.className = "placeholder-token-box";
+
+      const code = document.createElement("span");
+      code.className = "placeholder-code";
+      code.textContent = "[REKENING]";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn btn-outline btn-xs";
+      copyBtn.textContent = "Salin [REKENING]";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText("[REKENING]");
+          } else {
+            fallbackCopy("[REKENING]");
+          }
+          showToast("Placeholder [REKENING] disalin.");
+        } catch (_) {
+          fallbackCopy("[REKENING]");
+          showToast("Placeholder [REKENING] disalin.");
+        }
+      });
+
+      tokenBox.append(code, copyBtn);
+      els.step4InstructionBox.append(title, desc, tokenBox);
+    } else {
+      title.textContent = "Instruksi Pembayaran QRIS";
+      desc.textContent = `Silakan scan placeholder QRIS berikut dengan nominal ${Calc.formatRp(
+        info.totalAmount
+      )}:`;
+
+      const frame = document.createElement("div");
+      frame.className = "qris-placeholder-frame";
+
+      const code = document.createElement("span");
+      code.className = "placeholder-code";
+      code.textContent = "[QRIS]";
+
+      const note = document.createElement("span");
+      note.className = "qris-placeholder-note";
+      note.textContent = "Placeholder QRIS demo — bukan kode pembayaran sungguhan";
+
+      frame.append(code, note);
+      els.step4InstructionBox.append(title, desc, frame);
+    }
+  }
+
+  function renderStep5Confirmation() {
+    els.waMessagePreview.textContent = buildCheckoutWhatsAppMessage();
+    if (state.checkout.proofFileName) {
+      els.proofDropText.textContent = `File terpilih: ${state.checkout.proofFileName}`;
+    } else {
+      els.proofDropText.textContent = "Klik untuk pilih file bukti bayar (JPG, PNG, PDF)";
+    }
+    if (state.proofPreviewUrl) {
+      els.proofPreviewImg.src = state.proofPreviewUrl;
+      els.proofPreviewImg.classList.remove("hidden");
+    } else {
+      els.proofPreviewImg.classList.add("hidden");
+    }
+  }
+
+  function renderStep6OrderReceived() {
+    const info = getCheckoutComputation();
+    const statusText = state.checkout.orderStatus || "Menunggu konfirmasi pembayaran";
+    els.orderStatusBadge.textContent = statusText;
+
+    els.orderReceivedReceipt.innerHTML = "";
+    const confirmLabel =
+      state.checkout.proofMethod === "whatsapp"
+        ? "Tombol WhatsApp (Pesan Otomatis)"
+        : `Upload Bukti (${state.checkout.proofFileName || "Bukti terlampir"})`;
+
+    const rows = [
+      ["ID Pesanan (Demo)", state.checkout.orderId || "-"],
+      ["Status Pesanan", statusText],
+      ["Paket", `${info.plan.name} (${info.memberCount} Anggota x ${info.durationMonths} Bulan)`],
+      ["Total Harga", Calc.formatRp(info.totalAmount)],
+      ["Nama Pembeli", state.checkout.buyer.name || "-"],
+      ["Email", state.checkout.buyer.email || "-"],
+      ["Nomor WhatsApp", state.checkout.buyer.whatsapp || "-"],
+      ["Metode Pembayaran", info.method.label],
+      ["Konfirmasi Bukti", confirmLabel]
+    ];
+
+    if (state.checkout.proofNote) {
+      rows.push(["Catatan", state.checkout.proofNote]);
+    }
+
+    rows.forEach(([label, val], idx) => {
+      const row = document.createElement("div");
+      row.className = `review-row${idx === 3 ? " total-row" : ""}`;
+      const k = document.createElement("span");
+      k.textContent = label;
+      const v = document.createElement("strong");
+      v.textContent = val;
+      row.append(k, v);
+      els.orderReceivedReceipt.appendChild(row);
+    });
+  }
+
+  function renderCheckoutSteps() {
+    const activeStep = state.checkout.step;
+    const isFinalized = state.checkout.orderStatus === "Menunggu konfirmasi pembayaran";
+
+    document.querySelectorAll(".stepper-item").forEach((btn) => {
+      const stepNum = Number(btn.dataset.checkoutStep);
+      btn.classList.toggle("active", stepNum === activeStep);
+      btn.classList.toggle("completed", stepNum < activeStep);
+      if (isFinalized) {
+        btn.disabled = stepNum !== 6;
+      } else {
+        btn.disabled = stepNum > activeStep;
+      }
+    });
+
+    for (let i = 1; i <= 6; i++) {
+      const panel = document.getElementById(`checkoutStep${i}`);
+      if (panel) {
+        panel.classList.toggle("hidden", i !== activeStep);
+      }
+    }
+  }
+
+  function renderCheckoutAll() {
+    renderPlanCards();
+    syncCheckoutInputsFromState();
+    renderCheckoutSummary();
+    renderStep4Instructions();
+    renderStep5Confirmation();
+    renderStep6OrderReceived();
+    renderCheckoutSteps();
+  }
+
+  function goToCheckoutStep(stepNum) {
+    state.checkout.step = stepNum;
+    persistCheckout();
+    renderCheckoutAll();
+  }
+
+  function validateBuyerFormSubmit() {
+    const nameOk = validateLettersField(
+      els.buyerName,
+      els.buyerNameError,
+      "Nama pembeli wajib diisi."
+    );
+
+    const emailVal = els.buyerEmail.value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    let emailOk = true;
+    if (!emailVal) {
+      setFieldError(els.buyerEmail, els.buyerEmailError, "Email pembeli wajib diisi.");
+      emailOk = false;
+    } else if (!emailRegex.test(emailVal)) {
+      setFieldError(
+        els.buyerEmail,
+        els.buyerEmailError,
+        "Format email tidak valid (contoh: budi@email.com)."
+      );
+      emailOk = false;
+    } else {
+      clearFieldError(els.buyerEmail, els.buyerEmailError);
+    }
+
+    const waOk = validateDigitsField(els.buyerWhatsapp, els.buyerWhatsappError, {
+      minLength: 9,
+      emptyMessage: "Nomor WhatsApp wajib diisi.",
+      minLengthMessage: "Nomor WhatsApp minimal 9 digit (hanya boleh angka)."
+    });
+
+    if (nameOk && emailOk && waOk) {
+      state.checkout.buyer = {
+        name: els.buyerName.value.trim(),
+        email: emailVal,
+        whatsapp: els.buyerWhatsapp.value.trim()
+      };
+      persistCheckout();
+      return true;
+    }
+    return false;
+  }
+
+  function finalizeCheckoutOrder(proofMethod, noteText) {
+    state.checkout.proofMethod = proofMethod;
+    state.checkout.proofNote = (noteText || "").trim();
+    state.checkout.orderId = `SM-DEMO-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    state.checkout.orderStatus = "Menunggu konfirmasi pembayaran";
+    state.checkout.submittedAt = new Date().toISOString();
+    state.checkout.step = 6;
+    persistCheckout();
+    renderPlanStatus();
+    renderCheckoutAll();
+    showToast("Pesanan diterima — Status: Menunggu konfirmasi pembayaran.");
+  }
+
+  function resetCheckoutOrder() {
+    state.checkout = Storage.createDefaultCheckoutState();
+    state.proofPreviewUrl = "";
+    state.proofFileSelected = false;
+    els.paymentProofInput.value = "";
+    els.proofNoteInput.value = "";
+    clearFieldError(els.proofDropzone, els.proofUploadError);
+    clearFieldError(els.buyerName, els.buyerNameError);
+    clearFieldError(els.buyerEmail, els.buyerEmailError);
+    clearFieldError(els.buyerWhatsapp, els.buyerWhatsappError);
+    clearFieldError(els.checkoutQtyInput, els.checkoutQtyError);
+    persistCheckout();
+    renderPlanStatus();
+    renderCheckoutAll();
+    showToast("Siap membuat pesanan demo baru.");
+  }
+
   // ---------- Event Listeners ----------
   function bindEvents() {
     els.billTitle.addEventListener("input", () => {
@@ -1013,13 +1534,15 @@
       renderSummary();
     });
 
+    bindLettersOnlyInput(els.friendNameInput, els.friendNameError);
+
     els.friendForm.addEventListener("submit", (e) => {
       e.preventDefault();
       addFriend(els.friendNameInput.value);
     });
 
-    els.itemPrice.addEventListener("input", updateItemSubtotalPreview);
-    els.itemQty.addEventListener("input", updateItemSubtotalPreview);
+    bindDigitsOnlyInput(els.itemPrice, els.itemPriceError, updateItemSubtotalPreview);
+    bindDigitsOnlyInput(els.itemQty, els.itemQtyError, updateItemSubtotalPreview);
 
     els.btnSelectAllFriends.addEventListener("click", () => {
       state.selectedFriendIdsForForm = new Set(state.bill.friends.map((f) => f.id));
@@ -1036,13 +1559,15 @@
       submitItemForm();
     });
 
-    els.btnCancelEditItem.addEventListener("click", resetItemForm);
+    els.btnCancelEditItem.addEventListener("click", () => {
+      clearFieldError(els.itemPrice, els.itemPriceError);
+      clearFieldError(els.itemQty, els.itemQtyError);
+      resetItemForm();
+    });
 
     [
       [els.taxPercent, "taxPercent"],
-      [els.servicePercent, "servicePercent"],
-      [els.discountAmount, "discountAmount"],
-      [els.extraFeeAmount, "extraFeeAmount"]
+      [els.servicePercent, "servicePercent"]
     ].forEach(([inputEl, key]) => {
       inputEl.addEventListener("input", () => {
         state.bill[key] = Math.max(0, Number(inputEl.value) || 0);
@@ -1050,6 +1575,18 @@
         renderEventInputs();
         renderSummary();
       });
+    });
+
+    bindDigitsOnlyInput(els.discountAmount, els.discountAmountError, (val) => {
+      state.bill.discountAmount = Math.max(0, Number(val) || 0);
+      persistDraft();
+      renderSummary();
+    });
+
+    bindDigitsOnlyInput(els.extraFeeAmount, els.extraFeeAmountError, (val) => {
+      state.bill.extraFeeAmount = Math.max(0, Number(val) || 0);
+      persistDraft();
+      renderSummary();
     });
 
     document.querySelectorAll(".preset-btn").forEach((btn) => {
@@ -1070,42 +1607,174 @@
     els.btnLoadSample.addEventListener("click", loadSampleBill);
     els.btnResetBill.addEventListener("click", resetBill);
 
-    // Upgrade modal triggers
-    els.btnUpgradeHeader.addEventListener("click", () => openUpgradeModal());
-    els.btnOpenUpgradeCard.addEventListener("click", () => openUpgradeModal());
+    // Checkout navigation triggers
+    els.btnUpgradeHeader.addEventListener("click", () => scrollToCheckout());
+    els.btnOpenUpgradeCard.addEventListener("click", () => scrollToCheckout());
+    els.btnJumpToOrderStatus.addEventListener("click", () => scrollToCheckout());
     document.querySelectorAll("[data-open-upgrade]").forEach((el) => {
-      el.addEventListener("click", () => openUpgradeModal());
+      el.addEventListener("click", () => scrollToCheckout());
     });
 
-    // Payment method selection
-    document.querySelectorAll(".payment-method-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        state.selectedPaymentMethod = card.dataset.method;
-        renderPaymentPreview();
+    // Checkout dropdowns & inputs
+    els.checkoutPlanSelect.addEventListener("change", () => {
+      state.checkout.planId = els.checkoutPlanSelect.value;
+      persistCheckout();
+      renderCheckoutAll();
+    });
+
+    els.checkoutMemberSelect.addEventListener("change", () => {
+      state.checkout.memberCount = Math.max(1, Number(els.checkoutMemberSelect.value) || 1);
+      persistCheckout();
+      renderCheckoutAll();
+    });
+
+    [els.checkoutMethodSelect, els.step4MethodSelect].forEach((selectEl) => {
+      selectEl.addEventListener("change", () => {
+        state.checkout.paymentMethod = selectEl.value;
+        persistCheckout();
+        renderCheckoutAll();
       });
     });
 
-    // Simulate payment success (Midtrans Sandbox Mode)
-    els.btnSimulatePayment.addEventListener("click", () => {
-      state.isPro = true;
-      Storage.saveIsPro(true);
-      closeModal(els.upgradeModal);
-      renderAll();
-      showToast("Pembayaran Sandbox berhasil! Selamat, akun Anda kini SplitMate PRO ✨");
+    bindDigitsOnlyInput(els.checkoutQtyInput, els.checkoutQtyError, (val) => {
+      const num = parseInt(val, 10);
+      if (Number.isFinite(num) && num >= 1) {
+        state.checkout.durationMonths = num;
+        persistCheckout();
+        renderCheckoutSummary();
+      }
     });
 
-    els.btnDowngradeDemo.addEventListener("click", () => {
-      state.isPro = false;
-      Storage.saveIsPro(false);
-      renderAll();
-      showToast("Status dikembalikan ke paket FREE (untuk demo).");
+    // Stepper navigation buttons
+    document.querySelectorAll(".stepper-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetStep = Number(btn.dataset.checkoutStep);
+        if (targetStep && targetStep < state.checkout.step && state.checkout.orderStatus !== "Menunggu konfirmasi pembayaran") {
+          goToCheckoutStep(targetStep);
+        }
+      });
+    });
+
+    els.btnToStep2.addEventListener("click", () => {
+      const qtyOk = validateDigitsField(els.checkoutQtyInput, els.checkoutQtyError, {
+        minValue: 1,
+        emptyMessage: "Jumlah/durasi wajib diisi (hanya angka).",
+        minValueMessage: "Jumlah/durasi minimal 1 bulan."
+      });
+      if (!qtyOk) {
+        showToast("Periksa kembali jumlah/durasi paket (hanya boleh angka).");
+        return;
+      }
+      state.checkout.durationMonths = Math.max(1, parseInt(els.checkoutQtyInput.value, 10) || 1);
+      goToCheckoutStep(2);
+    });
+
+    els.btnBackToStep1.addEventListener("click", () => goToCheckoutStep(1));
+    els.btnToStep3.addEventListener("click", () => goToCheckoutStep(3));
+    els.btnBackToStep2.addEventListener("click", () => goToCheckoutStep(2));
+
+    // Buyer form validations (huruf vs angka + email)
+    bindLettersOnlyInput(els.buyerName, els.buyerNameError, (val) => {
+      state.checkout.buyer.name = val;
+      persistCheckout();
+      renderCheckoutSummary();
+    });
+
+    els.buyerEmail.addEventListener("input", () => {
+      clearFieldError(els.buyerEmail, els.buyerEmailError);
+      state.checkout.buyer.email = els.buyerEmail.value;
+      persistCheckout();
+    });
+
+    bindDigitsOnlyInput(els.buyerWhatsapp, els.buyerWhatsappError, (val) => {
+      state.checkout.buyer.whatsapp = val;
+      persistCheckout();
+    });
+
+    els.buyerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validateBuyerFormSubmit()) {
+        showToast("Mohon periksa kembali data pembeli Anda.");
+        return;
+      }
+      goToCheckoutStep(4);
+    });
+
+    els.btnBackToStep3.addEventListener("click", () => goToCheckoutStep(3));
+    els.btnToStep5.addEventListener("click", () => goToCheckoutStep(5));
+    els.btnBackToStep4.addEventListener("click", () => goToCheckoutStep(4));
+
+    // Step 5: Upload proof & WhatsApp confirmation
+    els.paymentProofInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      state.proofFileSelected = true;
+      state.checkout.proofFileName = file.name;
+      clearFieldError(els.proofDropzone, els.proofUploadError);
+
+      if (file.type && file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.proofPreviewUrl = ev.target.result;
+          renderStep5Confirmation();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        state.proofPreviewUrl = "";
+        renderStep5Confirmation();
+      }
+      persistCheckout();
+    });
+
+    els.proofUploadForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!state.proofFileSelected && !state.checkout.proofFileName) {
+        setFieldError(
+          els.proofDropzone,
+          els.proofUploadError,
+          "Silakan pilih file bukti pembayaran terlebih dahulu."
+        );
+        showToast("Pilih file bukti bayar sebelum mengirim konfirmasi.");
+        return;
+      }
+      clearFieldError(els.proofDropzone, els.proofUploadError);
+      finalizeCheckoutOrder("upload", els.proofNoteInput.value);
+    });
+
+    els.btnConfirmViaWhatsApp.addEventListener("click", () => {
+      const msg = buildCheckoutWhatsAppMessage();
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      finalizeCheckoutOrder("whatsapp", "");
+    });
+
+    els.btnCopyCheckoutWa.addEventListener("click", async () => {
+      const msg = buildCheckoutWhatsAppMessage();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(msg);
+        } else {
+          fallbackCopy(msg);
+        }
+        showToast("Pesan konfirmasi WhatsApp disalin!");
+      } catch (_) {
+        fallbackCopy(msg);
+        showToast("Pesan konfirmasi WhatsApp disalin!");
+      }
+    });
+
+    els.btnNewOrder.addEventListener("click", resetCheckoutOrder);
+    els.btnBackToCalculator.addEventListener("click", () => {
+      if (els.calculatorSection) {
+        els.calculatorSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
 
     // Scan receipt modal
     els.btnOpenScan.addEventListener("click", () => {
       if (!state.isPro) {
-        openUpgradeModal(
-          "Fitur Scan / Upload Foto Struk otomatis tersedia di paket SplitMate Pro (Rp 15.000)."
+        scrollToCheckout(
+          "Fitur Scan Struk memerlukan paket berbayar. Silakan selesaikan checkout manual di bawah."
         );
         return;
       }
@@ -1152,15 +1821,12 @@
       });
     });
 
-    [els.upgradeModal, els.scanModal].forEach((modal) => {
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal(modal);
-      });
+    els.scanModal.addEventListener("click", (e) => {
+      if (e.target === els.scanModal) closeModal(els.scanModal);
     });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeModal(els.upgradeModal);
         closeModal(els.scanModal);
       }
     });
@@ -1168,6 +1834,7 @@
 
   // Initialize app
   state.selectedFriendIdsForForm = new Set(state.bill.friends.map((f) => f.id));
+  populateCheckoutDropdowns();
   bindEvents();
   renderAll();
   updateItemSubtotalPreview();

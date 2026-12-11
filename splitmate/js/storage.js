@@ -72,6 +72,60 @@ window.SplitMateStorage = (function () {
     localStorage.setItem(STORAGE_KEYS.IS_PRO, isPro ? "true" : "false");
   }
 
+  function createDefaultCheckoutState() {
+    return {
+      step: 1,
+      planId: "personal",
+      memberCount: 1,
+      durationMonths: 1,
+      paymentMethod: "transfer",
+      buyer: {
+        name: "",
+        email: "",
+        whatsapp: ""
+      },
+      proofMethod: "",
+      proofFileName: "",
+      proofNote: "",
+      orderId: "",
+      orderStatus: "",
+      submittedAt: ""
+    };
+  }
+
+  function loadCheckoutState() {
+    const parsed = safeParse(localStorage.getItem(STORAGE_KEYS.CHECKOUT_STATE), null);
+    const defaults = createDefaultCheckoutState();
+    if (!parsed || typeof parsed !== "object") {
+      return defaults;
+    }
+    const stepNum = Number(parsed.step);
+    const memberNum = Number(parsed.memberCount);
+    const durationNum = Number(parsed.durationMonths);
+    return {
+      step: stepNum >= 1 && stepNum <= 6 ? stepNum : 1,
+      planId: typeof parsed.planId === "string" && parsed.planId ? parsed.planId : defaults.planId,
+      memberCount: Number.isFinite(memberNum) && memberNum >= 1 ? memberNum : 1,
+      durationMonths: Number.isFinite(durationNum) && durationNum >= 1 ? durationNum : 1,
+      paymentMethod: parsed.paymentMethod === "qris" ? "qris" : "transfer",
+      buyer: {
+        name: parsed.buyer && typeof parsed.buyer.name === "string" ? parsed.buyer.name : "",
+        email: parsed.buyer && typeof parsed.buyer.email === "string" ? parsed.buyer.email : "",
+        whatsapp: parsed.buyer && typeof parsed.buyer.whatsapp === "string" ? parsed.buyer.whatsapp : ""
+      },
+      proofMethod: typeof parsed.proofMethod === "string" ? parsed.proofMethod : "",
+      proofFileName: typeof parsed.proofFileName === "string" ? parsed.proofFileName : "",
+      proofNote: typeof parsed.proofNote === "string" ? parsed.proofNote : "",
+      orderId: typeof parsed.orderId === "string" ? parsed.orderId : "",
+      orderStatus: typeof parsed.orderStatus === "string" ? parsed.orderStatus : "",
+      submittedAt: typeof parsed.submittedAt === "string" ? parsed.submittedAt : ""
+    };
+  }
+
+  function saveCheckoutState(checkout) {
+    localStorage.setItem(STORAGE_KEYS.CHECKOUT_STATE, JSON.stringify(checkout));
+  }
+
   return {
     getTodayDate,
     createEmptyBill,
@@ -80,6 +134,9 @@ window.SplitMateStorage = (function () {
     loadHistory,
     saveHistory,
     loadIsPro,
-    saveIsPro
+    saveIsPro,
+    createDefaultCheckoutState,
+    loadCheckoutState,
+    saveCheckoutState
   };
 })();

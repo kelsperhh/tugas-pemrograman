@@ -41,14 +41,14 @@
           Reset
         </button>
         <button type="button" id="btnUpgradeHeader" class="btn btn-pro btn-sm">
-          ⚡ Upgrade Pro
+          💳 Paket &amp; Checkout
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main App -->
-  <main class="container main-layout">
+  <main id="calculatorSection" class="container main-layout">
     <!-- Left Column: Inputs -->
     <section class="builder-column" aria-label="Input Tagihan">
       <!-- Event Info & Receipt Scan -->
@@ -95,14 +95,17 @@
           <span id="friendLimitInfo" class="counter-pill">0 / 4 Teman (Free)</span>
         </div>
 
-        <form id="friendForm" class="inline-form">
-          <input
-            type="text"
-            id="friendNameInput"
-            placeholder="Ketik nama teman (misal: Budi)..."
-            maxlength="30"
-            autocomplete="off"
-          />
+        <form id="friendForm" class="inline-form" novalidate>
+          <div class="input-stack flex-1">
+            <input
+              type="text"
+              id="friendNameInput"
+              placeholder="Ketik nama teman (hanya huruf, misal: Budi)..."
+              maxlength="30"
+              autocomplete="off"
+            />
+            <p id="friendNameError" class="field-error hidden" role="alert"></p>
+          </div>
           <button type="submit" class="btn btn-primary">
             + Tambah
           </button>
@@ -130,7 +133,7 @@
           <span id="itemCountBadge" class="counter-pill">0 Item</span>
         </div>
 
-        <form id="itemForm" class="item-form">
+        <form id="itemForm" class="item-form" novalidate>
           <div class="form-row item-inputs-row">
             <div class="form-group flex-2">
               <label for="itemName">Nama Menu / Item</label>
@@ -138,11 +141,13 @@
             </div>
             <div class="form-group flex-1">
               <label for="itemPrice">Harga Satuan (Rp)</label>
-              <input type="number" id="itemPrice" placeholder="35000" min="0" step="100" required />
+              <input type="text" id="itemPrice" inputmode="numeric" placeholder="35000" maxlength="10" required />
+              <p id="itemPriceError" class="field-error hidden" role="alert"></p>
             </div>
             <div class="form-group qty-group">
               <label for="itemQty">Qty</label>
-              <input type="number" id="itemQty" value="1" min="1" max="99" required />
+              <input type="text" id="itemQty" inputmode="numeric" value="1" maxlength="3" required />
+              <p id="itemQtyError" class="field-error hidden" role="alert"></p>
             </div>
           </div>
 
@@ -213,11 +218,13 @@
         <div class="form-row two-col adjust-row">
           <div class="form-group">
             <label for="discountAmount">Diskon / Promo (Rp)</label>
-            <input type="number" id="discountAmount" value="0" min="0" step="500" placeholder="0" />
+            <input type="text" id="discountAmount" inputmode="numeric" value="0" placeholder="0" maxlength="10" />
+            <p id="discountAmountError" class="field-error hidden" role="alert"></p>
           </div>
           <div class="form-group">
             <label for="extraFeeAmount">Biaya Tambahan / Ongkir (Rp)</label>
-            <input type="number" id="extraFeeAmount" value="0" min="0" step="500" placeholder="0" />
+            <input type="text" id="extraFeeAmount" inputmode="numeric" value="0" placeholder="0" maxlength="10" />
+            <p id="extraFeeAmountError" class="field-error hidden" role="alert"></p>
           </div>
         </div>
       </div>
@@ -332,92 +339,416 @@
       <div id="proPromoCard" class="card pro-promo-card">
         <div class="pro-promo-head">
           <span class="badge-pro-solid">✨ SPLITMATE PRO</span>
-          <span class="pro-price">Rp 15.000 <small>/ selamanya</small></span>
+          <span class="pro-price">Mulai Rp 10.000 <small>/ anggota</small></span>
         </div>
-        <p class="pro-promo-desc">Buka semua fitur tanpa batas biar nongkrong makin praktis:</p>
+        <p class="pro-promo-desc">Buka semua fitur tanpa batas dengan checkout manual (mode demo):</p>
         <ul class="pro-feature-list">
           <li>Teman &amp; riwayat split bill tak terbatas</li>
           <li>Scan / Upload foto struk otomatis (simulasi)</li>
           <li>Ekspor rincian tagihan ke .TXT &amp; .CSV</li>
         </ul>
         <button type="button" id="btnOpenUpgradeCard" class="btn btn-pro btn-full">
-          Upgrade Sekarang — Rp 15.000
+          Pilih Paket &amp; Checkout &rarr;
         </button>
       </div>
 
-      <div id="proActiveCard" class="card pro-active-card hidden">
+      <div id="proPendingCard" class="card pro-pending-card hidden">
         <div class="pro-active-head">
           <div>
-            <span class="badge-pro-solid">✨ PRO AKTIF</span>
-            <p class="pro-active-desc">Semua fitur SplitMate Pro sudah terbuka di perangkat ini.</p>
+            <span class="status-badge status-pending">⏳ Menunggu konfirmasi pembayaran</span>
+            <p class="pro-active-desc" id="proPendingDesc">
+              Pesanan paket Anda sudah dikirim dalam mode demo dan sedang menunggu verifikasi manual.
+            </p>
           </div>
-          <button type="button" id="btnDowngradeDemo" class="btn btn-ghost btn-xs" title="Reset status ke Free untuk demo">
-            Reset Free
+          <button type="button" id="btnJumpToOrderStatus" class="btn btn-outline btn-xs">
+            Lihat Pesanan
           </button>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- Midtrans Sandbox Checkout Modal -->
-  <div id="upgradeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="upgradeModalTitle">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div>
-          <span class="badge-pro-solid">⚡ UPGRADE PRO</span>
-          <h2 id="upgradeModalTitle" class="modal-title">SplitMate Pro — Rp 15.000</h2>
-        </div>
-        <button type="button" class="modal-close" data-close-modal="upgradeModal" aria-label="Tutup">&times;</button>
-      </div>
-
-      <div class="modal-body">
-        <p id="upgradeReasonText" class="modal-subtitle">
-          Nikmati jumlah teman tak terbatas, riwayat tanpa batas, scan foto struk, dan ekspor rincian.
+  <!-- Manual Checkout Flow Section (No Backend / Demo Mode) -->
+  <section id="checkoutSection" class="container checkout-section" aria-label="Alur Pembayaran Manual">
+    <div class="checkout-section-header">
+      <div class="checkout-title-wrap">
+        <span class="step-pill step-pro">💳 Checkout Manual</span>
+        <h2 class="checkout-heading">Pilih Paket &amp; Pembayaran SplitMate</h2>
+        <p class="checkout-subheading">
+          Alur pemesanan paket lengkap tanpa backend: pilih paket, isi data pembeli, ikuti instruksi pembayaran, dan kirim bukti konfirmasi.
         </p>
-
-        <div class="checkout-summary-pill">
-          <span>Total Pembayaran (Sekali Bayar)</span>
-          <strong>Rp 15.000</strong>
-        </div>
-
-        <label class="payment-section-label">Pilih Metode Pembayaran (Midtrans Sandbox)</label>
-        <div class="payment-methods" role="radiogroup" aria-label="Metode Pembayaran">
-          <button type="button" class="payment-method-card active" data-method="qris">
-            <span class="pm-title">QRIS</span>
-            <span class="pm-desc">Semua e-wallet &amp; m-banking</span>
-          </button>
-          <button type="button" class="payment-method-card" data-method="gopay">
-            <span class="pm-title">GoPay</span>
-            <span class="pm-desc">Bayar instan via Gojek</span>
-          </button>
-          <button type="button" class="payment-method-card" data-method="va">
-            <span class="pm-title">Virtual Account</span>
-            <span class="pm-desc">BCA / BNI / Mandiri VA</span>
-          </button>
-        </div>
-
-        <div id="paymentPreviewBox" class="payment-preview-box">
-          <!-- Dynamically updated per selected payment method -->
-        </div>
-
-        <div class="midtrans-link-box">
-          <span class="midtrans-label">Endpoint Konfigurasi (<code>MIDTRANS_PAYMENT_LINK</code>):</span>
-          <a id="midtransPaymentAnchor" href="#" target="_blank" rel="noopener noreferrer" class="midtrans-url">
-            Membuka Midtrans Payment Link...
-          </a>
-        </div>
       </div>
-
-      <div class="modal-footer modal-footer-col">
-        <a id="btnPayMidtrans" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-full">
-          Buka Halaman Pembayaran Midtrans
-        </a>
-        <button type="button" id="btnSimulatePayment" class="btn btn-mint btn-full">
-          Simulasi Pembayaran Berhasil (Sandbox Mode)
-        </button>
+      <div class="demo-mode-banner" role="note">
+        <span class="demo-dot" aria-hidden="true"></span>
+        <strong>Mode demo, bukan pembayaran sungguhan</strong>
       </div>
     </div>
-  </div>
+
+    <!-- 6-Step Progress Stepper -->
+    <nav class="checkout-stepper" aria-label="Tahapan Checkout">
+      <button type="button" class="stepper-item active" data-checkout-step="1">
+        <span class="stepper-num">1</span>
+        <span class="stepper-label">Pilih Paket</span>
+      </button>
+      <button type="button" class="stepper-item" data-checkout-step="2">
+        <span class="stepper-num">2</span>
+        <span class="stepper-label">Ringkasan</span>
+      </button>
+      <button type="button" class="stepper-item" data-checkout-step="3">
+        <span class="stepper-num">3</span>
+        <span class="stepper-label">Data Pembeli</span>
+      </button>
+      <button type="button" class="stepper-item" data-checkout-step="4">
+        <span class="stepper-num">4</span>
+        <span class="stepper-label">Instruksi Bayar</span>
+      </button>
+      <button type="button" class="stepper-item" data-checkout-step="5">
+        <span class="stepper-num">5</span>
+        <span class="stepper-label">Konfirmasi Bukti</span>
+      </button>
+      <button type="button" class="stepper-item" data-checkout-step="6">
+        <span class="stepper-num">6</span>
+        <span class="stepper-label">Pesanan Diterima</span>
+      </button>
+    </nav>
+
+    <div class="checkout-grid">
+      <!-- Left: Step Panels -->
+      <div class="checkout-main">
+        <!-- Step 1: Pilih Paket -->
+        <div id="checkoutStep1" class="card checkout-step-panel">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-pill step-coral">📦 Langkah 1</span>
+              <h3 class="card-title">Pilih Paket SplitMate</h3>
+              <p class="card-desc">Pilih kartu paket di bawah atau atur melalui dropdown untuk memperbarui ringkasan pesanan</p>
+            </div>
+          </div>
+
+          <div id="planCardsGrid" class="plan-cards-grid" role="radiogroup" aria-label="Pilihan Paket">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="checkout-dropdowns-box">
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="checkoutPlanSelect">Pilih Paket (Dropdown)</label>
+                <select id="checkoutPlanSelect" class="form-select">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="checkoutMemberSelect">Jumlah Anggota (Dropdown)</label>
+                <select id="checkoutMemberSelect" class="form-select">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row two-col adjust-row">
+              <div class="form-group">
+                <label for="checkoutMethodSelect">Metode Pembayaran (Dropdown)</label>
+                <select id="checkoutMethodSelect" class="form-select">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="checkoutQtyInput">Jumlah / Durasi (Bulan)</label>
+                <input
+                  type="text"
+                  id="checkoutQtyInput"
+                  inputmode="numeric"
+                  value="1"
+                  maxlength="2"
+                  placeholder="1"
+                />
+                <p id="checkoutQtyError" class="field-error hidden" role="alert"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-step-actions">
+            <button type="button" id="btnToStep2" class="btn btn-primary">
+              Lanjut ke Ringkasan Pesanan &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Ringkasan Pesanan -->
+        <div id="checkoutStep2" class="card checkout-step-panel hidden">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-pill step-lemon">🧾 Langkah 2</span>
+              <h3 class="card-title">Ringkasan Pesanan</h3>
+              <p class="card-desc">Periksa kembali paket, jumlah anggota, metode pembayaran, dan total harga sebelum lanjut</p>
+            </div>
+          </div>
+
+          <div id="step2SummaryDetail" class="order-review-box">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="checkout-step-actions spread">
+            <button type="button" id="btnBackToStep1" class="btn btn-outline">
+              &larr; Ubah Paket
+            </button>
+            <button type="button" id="btnToStep3" class="btn btn-primary">
+              Lanjut Isi Data Pembeli &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Form Data Pembeli -->
+        <div id="checkoutStep3" class="card checkout-step-panel hidden">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-pill step-sky">👤 Langkah 3</span>
+              <h3 class="card-title">Data Pembeli</h3>
+              <p class="card-desc">Lengkapi data pembeli untuk pencatatan pesanan dan konfirmasi pembayaran</p>
+            </div>
+          </div>
+
+          <form id="buyerForm" class="buyer-form" novalidate>
+            <div class="form-group">
+              <label for="buyerName">Nama Lengkap Pembeli</label>
+              <input
+                type="text"
+                id="buyerName"
+                placeholder="Misal: Budi Santoso"
+                maxlength="60"
+                autocomplete="name"
+              />
+              <span class="field-hint">Hanya boleh huruf dan spasi (angka &amp; simbol ditolak)</span>
+              <p id="buyerNameError" class="field-error hidden" role="alert"></p>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="buyerEmail">Email Pembeli</label>
+                <input
+                  type="email"
+                  id="buyerEmail"
+                  placeholder="Misal: budi@email.com"
+                  maxlength="80"
+                  autocomplete="email"
+                />
+                <span class="field-hint">Untuk detail pesanan demo</span>
+                <p id="buyerEmailError" class="field-error hidden" role="alert"></p>
+              </div>
+
+              <div class="form-group">
+                <label for="buyerWhatsapp">Nomor WhatsApp</label>
+                <input
+                  type="text"
+                  id="buyerWhatsapp"
+                  inputmode="numeric"
+                  placeholder="Misal: 081234567890"
+                  maxlength="15"
+                  autocomplete="tel"
+                />
+                <span class="field-hint">Hanya boleh angka (9-15 digit)</span>
+                <p id="buyerWhatsappError" class="field-error hidden" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="checkout-step-actions spread">
+              <button type="button" id="btnBackToStep2" class="btn btn-outline">
+                &larr; Kembali
+              </button>
+              <button type="submit" id="btnSubmitBuyer" class="btn btn-primary">
+                Lanjut ke Instruksi Pembayaran &rarr;
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 4: Instruksi Pembayaran -->
+        <div id="checkoutStep4" class="card checkout-step-panel hidden">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-pill step-mint">🏦 Langkah 4</span>
+              <h3 class="card-title">Instruksi Pembayaran Manual</h3>
+              <p class="card-desc">Silakan transfer ke [REKENING] atau scan [QRIS] sesuai total pesanan Anda</p>
+            </div>
+          </div>
+
+          <div class="demo-mode-alert">
+            <strong>Mode demo, bukan pembayaran sungguhan</strong> — Jangan lakukan transfer uang asli. Gunakan placeholder di bawah sebagai simulasi alur checkout manual.
+          </div>
+
+          <div class="form-group step4-method-switch">
+            <label for="step4MethodSelect">Ubah Metode Pembayaran</label>
+            <select id="step4MethodSelect" class="form-select"></select>
+          </div>
+
+          <div class="payment-total-banner">
+            <span>Total Pembayaran</span>
+            <strong id="step4TotalAmount">Rp 15.000</strong>
+          </div>
+
+          <div id="step4InstructionBox" class="payment-instruction-box">
+            <!-- Dynamically shows [REKENING] or [QRIS] -->
+          </div>
+
+          <div class="payment-dual-note">
+            <span>Opsi pembayaran tersedia:</span>
+            <strong>Transfer ke [REKENING]</strong> atau <strong>Scan [QRIS]</strong>
+          </div>
+
+          <div class="checkout-step-actions spread">
+            <button type="button" id="btnBackToStep3" class="btn btn-outline">
+              &larr; Ubah Data Pembeli
+            </button>
+            <button type="button" id="btnToStep5" class="btn btn-primary">
+              Sudah Bayar? Konfirmasi Bukti &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 5: Konfirmasi Bukti Bayar -->
+        <div id="checkoutStep5" class="card checkout-step-panel hidden">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-pill step-coral">📤 Langkah 5</span>
+              <h3 class="card-title">Konfirmasi Bukti Bayar</h3>
+              <p class="card-desc">Unggah bukti transfer/scan atau kirim konfirmasi otomatis melalui WhatsApp</p>
+            </div>
+          </div>
+
+          <div class="demo-mode-alert">
+            <strong>Mode demo, bukan pembayaran sungguhan</strong> — Status pesanan setelah konfirmasi akan menjadi <em>"Menunggu konfirmasi pembayaran"</em>.
+          </div>
+
+          <div class="confirm-options-grid">
+            <!-- Option A: Upload Bukti Bayar -->
+            <form id="proofUploadForm" class="confirm-option-card" novalidate>
+              <h4 class="confirm-option-title">1. Form Upload Bukti Bayar</h4>
+              <p class="confirm-option-desc">Pilih gambar atau PDF bukti transfer [REKENING] / scan [QRIS].</p>
+
+              <label for="paymentProofInput" class="proof-dropzone" id="proofDropzone">
+                <input type="file" id="paymentProofInput" accept="image/*,.pdf" class="hidden" />
+                <span id="proofDropText">Klik untuk pilih file bukti bayar (JPG, PNG, PDF)</span>
+                <img id="proofPreviewImg" class="proof-preview-img hidden" alt="Preview bukti bayar" />
+              </label>
+              <p id="proofUploadError" class="field-error hidden" role="alert"></p>
+
+              <div class="form-group">
+                <label for="proofNoteInput">Catatan Tambahan (Opsional)</label>
+                <input type="text" id="proofNoteInput" placeholder="Misal: Transfer jam 14:30 WIB" maxlength="80" />
+              </div>
+
+              <button type="submit" id="btnSubmitProofUpload" class="btn btn-primary btn-full">
+                Kirim Bukti Pembayaran
+              </button>
+            </form>
+
+            <!-- Option B: Tombol WhatsApp -->
+            <div class="confirm-option-card">
+              <h4 class="confirm-option-title">2. Konfirmasi via WhatsApp</h4>
+              <p class="confirm-option-desc">Kirim pesan otomatis berisi nama paket, harga, dan nama pembeli.</p>
+
+              <div class="wa-preview-box">
+                <span class="wa-preview-label">Preview Pesan Otomatis:</span>
+                <pre id="waMessagePreview" class="wa-preview-text"></pre>
+              </div>
+
+              <div class="wa-actions-stack">
+                <button type="button" id="btnConfirmViaWhatsApp" class="btn btn-whatsapp btn-full">
+                  Kirim Konfirmasi via WhatsApp
+                </button>
+                <button type="button" id="btnCopyCheckoutWa" class="btn btn-outline btn-sm btn-full">
+                  Salin Pesan Konfirmasi
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkout-step-actions">
+            <button type="button" id="btnBackToStep4" class="btn btn-outline">
+              &larr; Kembali ke Instruksi Pembayaran
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 6: Pesanan Diterima -->
+        <div id="checkoutStep6" class="card checkout-step-panel hidden">
+          <div class="order-received-header">
+            <div class="order-received-icon" aria-hidden="true">📩</div>
+            <span class="status-badge status-pending" id="orderStatusBadge">
+              Menunggu konfirmasi pembayaran
+            </span>
+            <h3 class="order-received-title">Pesanan Diterima</h3>
+            <p class="order-received-subtitle">
+              Pesanan Anda telah dicatat. Tim akan memverifikasi bukti pembayaran secara manual.
+            </p>
+            <div class="demo-mode-banner inline-demo-banner">
+              <span class="demo-dot" aria-hidden="true"></span>
+              <strong>Mode demo, bukan pembayaran sungguhan</strong>
+            </div>
+          </div>
+
+          <div id="orderReceivedReceipt" class="order-received-receipt">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="checkout-step-actions spread">
+            <button type="button" id="btnNewOrder" class="btn btn-outline">
+              Buat Pesanan Baru
+            </button>
+            <button type="button" id="btnBackToCalculator" class="btn btn-primary">
+              Kembali ke Kalkulator Split Bill
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Persistent Ringkasan Pesanan -->
+      <aside class="checkout-sidebar" aria-label="Ringkasan Pesanan Checkout">
+        <div id="checkoutSummaryCard" class="card checkout-summary-card">
+          <div class="checkout-summary-head">
+            <span class="step-pill step-pro">🧾 Ringkasan Pesanan</span>
+            <span id="sidebarOrderStatusPill" class="status-pill-mini">Draft Pesanan</span>
+          </div>
+
+          <div class="checkout-summary-rows">
+            <div class="checkout-summary-row">
+              <span>Paket Dipilih</span>
+              <strong id="summaryPlanName">SplitMate Pro Personal</strong>
+            </div>
+            <div class="checkout-summary-row">
+              <span>Harga Paket</span>
+              <span id="summaryPlanUnitPrice">Rp 15.000</span>
+            </div>
+            <div class="checkout-summary-row">
+              <span>Jumlah Anggota</span>
+              <span id="summaryMemberCount">1 Anggota</span>
+            </div>
+            <div class="checkout-summary-row">
+              <span>Durasi / Jumlah</span>
+              <span id="summaryDurationCount">1 Bulan</span>
+            </div>
+            <div class="checkout-summary-row">
+              <span>Metode Pembayaran</span>
+              <span id="summaryPaymentMethod">Transfer Bank ([REKENING])</span>
+            </div>
+            <div class="checkout-summary-row hidden" id="summaryBuyerRow">
+              <span>Pembeli</span>
+              <span id="summaryBuyerName">-</span>
+            </div>
+          </div>
+
+          <div class="checkout-summary-total">
+            <span>Total Tagihan</span>
+            <strong id="summaryCheckoutTotal">Rp 15.000</strong>
+          </div>
+
+          <p class="checkout-demo-footnote">
+            Mode demo, bukan pembayaran sungguhan. Status akhir setelah konfirmasi: <strong>Menunggu konfirmasi pembayaran</strong>.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
 
   <!-- Receipt Scan Simulation Modal (Pro) -->
   <div id="scanModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
