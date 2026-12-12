@@ -24,6 +24,10 @@
       </a>
 
       <div class="topbar-actions">
+        <a href="#pricing" class="btn btn-ghost">✨ Paket Pro</a>
+        <button id="open-insight-btn" class="btn btn-ghost" type="button">
+          <span>📊 Insight</span>
+        </button>
         <button id="open-favorites-btn" class="btn btn-ghost" type="button">
           <span>❤️ Favorit</span>
           <span id="favorites-count" class="badge-pill">0</span>
@@ -81,15 +85,16 @@
               <input
                 id="ingredient-input"
                 type="text"
-                placeholder="Ketik bahan (misal: telur, nasi, tahu)..."
-                aria-label="Masukkan nama bahan makanan"
+                placeholder="Ketik bahan (huruf saja, misal: telur, nasi, tahu)..."
+                aria-label="Masukkan nama bahan makanan (hanya huruf)"
               />
               <ul id="suggestions-list" class="suggestions-list" hidden></ul>
             </div>
             <button type="submit" class="btn btn-primary">Tambah</button>
           </form>
+          <p id="ingredient-validation-msg" class="validation-msg" role="alert" hidden></p>
           <p class="input-hint">
-            Tip: Bisa ketik sekaligus dipisah koma, misalnya <code>telur, nasi, kecap manis</code>
+            Tip: Hanya menerima <strong>huruf &amp; koma</strong>, misalnya <code>telur, nasi, kecap manis</code>
           </p>
 
           <!-- Selected Ingredients Tags -->
@@ -133,18 +138,46 @@
               <input
                 id="recipe-search"
                 type="search"
-                placeholder="Cari nama menu..."
-                aria-label="Cari nama menu"
+                placeholder="Cari menu (huruf saja)..."
+                aria-label="Cari nama menu (hanya huruf)"
               />
             </div>
 
-            <select id="match-filter" aria-label="Filter kecocokan bahan">
+            <div class="number-box">
+              <span aria-hidden="true">⏱</span>
+              <input
+                id="max-time-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="Maks menit (angka)"
+                aria-label="Maksimal waktu masak dalam menit (hanya angka)"
+              />
+            </div>
+
+            <select id="category-select" aria-label="Dropdown kategori makanan">
+              <option value="Semua">Kategori: Semua</option>
+              <option value="Sarapan">Kategori: Sarapan</option>
+              <option value="Makan Utama">Kategori: Makan Utama</option>
+              <option value="Sup & Berkuah">Kategori: Sup &amp; Berkuah</option>
+              <option value="Camilan">Kategori: Camilan</option>
+              <option value="Minuman & Dessert">Kategori: Minuman &amp; Dessert</option>
+            </select>
+
+            <select id="match-filter" aria-label="Dropdown filter kecocokan bahan">
               <option value="all">Semua Kecocokan</option>
               <option value="ready">Siap Masak (100%)</option>
               <option value="almost">Kurang &le; 2 Bahan</option>
             </select>
+
+            <select id="sort-select" aria-label="Dropdown urutan menu">
+              <option value="best">Urut: Paling Cocok</option>
+              <option value="fastest">Urut: Paling Cepat</option>
+              <option value="az">Urut: Nama A–Z</option>
+            </select>
           </div>
         </div>
+        <p id="filter-validation-msg" class="validation-msg" role="alert" hidden></p>
 
         <div class="results-meta">
           <p id="results-summary">Menampilkan semua 18 resep pilihan</p>
@@ -172,6 +205,34 @@
             Tampilkan Semua Menu
           </button>
         </div>
+      </div>
+    </section>
+
+    <!-- SaaS Pricing & Digital Products Section -->
+    <section id="pricing" class="pricing-section">
+      <div class="container">
+        <div class="pricing-header">
+          <div class="demo-pill-inline">⚠️ MODE DEMO — BUKAN PEMBAYARAN SUNGGUHAN</div>
+          <h2>WhatToCook Pro &amp; Produk Digital</h2>
+          <p class="hero-subtitle" style="margin: 0.6rem auto 0; text-align: center;">
+            Upgrade untuk fitur Meal Planner otomatis, ekspor daftar belanja, dan koleksi E-Book
+            resep hemat anak kos. Pilih paket lewat kartu atau dropdown di bawah.
+          </p>
+        </div>
+
+        <div class="quick-plan-bar">
+          <label for="quick-plan-select"><strong>Pilih Paket Cepat (Dropdown):</strong></label>
+          <select id="quick-plan-select" aria-label="Pilih paket SaaS WhatToCook">
+            <option value="pro-monthly">WhatToCook Pro — Bulanan (Rp 15.000 / bln)</option>
+            <option value="ebook-mealprep">E-Book &amp; Template Meal Prep (Rp 25.000)</option>
+            <option value="pro-yearly">WhatToCook Pro — Tahunan (Rp 49.000 / thn)</option>
+          </select>
+          <button type="button" id="quick-plan-pay-btn" class="btn btn-primary">
+            Pesan &amp; Bayar Sekarang →
+          </button>
+        </div>
+
+        <div id="pricing-grid" class="pricing-grid"></div>
       </div>
     </section>
   </main>
@@ -202,7 +263,16 @@
     </div>
   </div>
 
+  <!-- Insight Modal -->
+  <div id="insight-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="insight-title">
+    <div class="modal-card">
+      <button id="close-insight-btn" class="modal-close" type="button" aria-label="Tutup insight">&times;</button>
+      <div id="insight-content"></div>
+    </div>
+  </div>
+
   <script src="recipes.js"></script>
+  <script src="analytics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

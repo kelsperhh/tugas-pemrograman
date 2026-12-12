@@ -1,3 +1,6 @@
+// Track home page visit
+trackVisit("home");
+
 const STORAGE_KEYS = {
   ingredients: "whattocook_ingredients_v1",
   favorites: "whattocook_favorites_v1",
@@ -10,13 +13,16 @@ const state = {
   shoppingList: loadFromStorage(STORAGE_KEYS.shopping, []),
   category: "Semua",
   searchQuery: "",
+  maxTime: null,
   matchFilter: "all",
+  sortBy: "best",
   sortFast: false
 };
 
 // DOM Elements
 const ingredientForm = document.getElementById("ingredient-form");
 const ingredientInput = document.getElementById("ingredient-input");
+const ingredientValidationMsg = document.getElementById("ingredient-validation-msg");
 const suggestionsList = document.getElementById("suggestions-list");
 const selectedTagsEl = document.getElementById("selected-ingredients");
 const quickChipsEl = document.getElementById("quick-chips");
@@ -25,13 +31,21 @@ const wasteBanner = document.getElementById("waste-banner");
 const wasteMessage = document.getElementById("waste-message");
 
 const categoryTabs = document.querySelectorAll(".cat-tab");
+const categorySelect = document.getElementById("category-select");
 const recipeSearchInput = document.getElementById("recipe-search");
+const maxTimeInput = document.getElementById("max-time-input");
+const filterValidationMsg = document.getElementById("filter-validation-msg");
 const matchFilterSelect = document.getElementById("match-filter");
+const sortSelect = document.getElementById("sort-select");
 const sortFastCheckbox = document.getElementById("sort-fast");
 const resultsSummary = document.getElementById("results-summary");
 const recipesGrid = document.getElementById("recipes-grid");
 const emptyState = document.getElementById("empty-state");
 const resetFiltersBtn = document.getElementById("reset-filters-btn");
+
+const pricingGrid = document.getElementById("pricing-grid");
+const quickPlanSelect = document.getElementById("quick-plan-select");
+const quickPlanPayBtn = document.getElementById("quick-plan-pay-btn");
 
 const recipeModal = document.getElementById("recipe-modal");
 const modalContent = document.getElementById("modal-content");
@@ -40,6 +54,11 @@ const closeModalBtn = document.getElementById("close-modal-btn");
 const drawerModal = document.getElementById("drawer-modal");
 const drawerContent = document.getElementById("drawer-content");
 const closeDrawerBtn = document.getElementById("close-drawer-btn");
+
+const insightModal = document.getElementById("insight-modal");
+const insightContent = document.getElementById("insight-content");
+const closeInsightBtn = document.getElementById("close-insight-btn");
+const openInsightBtn = document.getElementById("open-insight-btn");
 
 const openFavoritesBtn = document.getElementById("open-favorites-btn");
 const openShoppingBtn = document.getElementById("open-shopping-btn");
@@ -165,6 +184,10 @@ function getFilteredRecipes() {
       if (!inName && !inDesc && !inIng) return false;
     }
 
+    if (state.maxTime !== null && recipe.time > state.maxTime) {
+      return false;
+    }
+
     if (state.ingredients.length > 0) {
       if (state.matchFilter === "ready" && recipe.missingCount > 0) return false;
       if (state.matchFilter === "almost" && recipe.missingCount > 2) return false;
@@ -180,6 +203,14 @@ function getFilteredRecipes() {
       const aFast = a.time <= 15 ? 1 : 0;
       const bFast = b.time <= 15 ? 1 : 0;
       if (aFast !== bFast) return bFast - aFast;
+    }
+
+    if (state.sortBy === "fastest") {
+      return a.time - b.time;
+    }
+
+    if (state.sortBy === "az") {
+      return a.name.localeCompare(b.name);
     }
 
     if (state.ingredients.length > 0) {
@@ -609,15 +640,35 @@ function escapeHtml(str) {
 }
 
 // Event Listeners
+let validationTimer = null;
+function showInlineWarning(el, message) {
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(validationTimer);
+  validationTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 2600);
+}
+
 ingredientForm.addEventListener("submit", (event) => {
   event.preventDefault();
   addIngredientsFromInput(ingredientInput.value);
   ingredientInput.value = "";
   suggestionsList.hidden = true;
+  ingredientValidationMsg.hidden = true;
 });
 
 ingredientInput.addEventListener("input", (event) => {
-  renderSuggestions(event.target.value);
+  const raw = event.target.value;
+  const cleaned = raw.replace(/[^a-zA-Z\s,]/g, "");
+  if (cleaned !== raw) {
+    event.target.value = cleaned;
+    showInlineWarning(
+      ingredientValidationMsg,
+      "Input bahan hanya menerima huruf, spasi, dan koma (angka/simbol otomatis ditolak)."
+    );
+  }
+  renderSuggestions(cleaned);
 });
 
 suggestionsList.addEventListener("click", (event) => {
@@ -663,22 +714,58 @@ presetButtons.forEach((btn) => {
   });
 });
 
+function setCategory(cat) {
+  state.category = cat;
+  categoryTabs.forEach((t) => t.classList.toggle("active", t.dataset.category === cat));
+  categorySelect.value = cat;
+  renderAll();
+}
+
 categoryTabs.forEach((tab) => {
   tab.addEventListener("click", () => {
-    categoryTabs.forEach((t) => t.classList.remove("active"));
-    tab.classList.add("active");
-    state.category = tab.dataset.category;
-    renderAll();
+    setCategory(tab.dataset.category);
   });
 });
 
+categorySelect.addEventListener("change", (event) => {
+  setCategory(event.target.value);
+});
+
 recipeSearchInput.addEventListener("input", (event) => {
-  state.searchQuery = event.target.value.trim();
+  const raw = event.target.value;
+  const cleaned = raw.replace(/[^a-zA-Z\s]/g, "");
+  if (cleaned !== raw) {
+    event.target.value = cleaned;
+    showInlineWarning(
+      filterValidationMsg,
+      "Pencarian menu hanya menerima huruf (angka/simbol otomatis ditolak)."
+    );
+  }
+  state.searchQuery = cleaned.trim();
+  renderAll();
+});
+
+maxTimeInput.addEventListener("input", (event) => {
+  const raw = event.target.value;
+  const cleaned = raw.replace(/\D/g, "");
+  if (cleaned !== raw) {
+    event.target.value = cleaned;
+    showInlineWarning(
+      filterValidationMsg,
+      "Filter maksimal waktu masak hanya menerima angka (menit)."
+    );
+  }
+  state.maxTime = cleaned ? Number(cleaned) : null;
   renderAll();
 });
 
 matchFilterSelect.addEventListener("change", (event) => {
   state.matchFilter = event.target.value;
+  renderAll();
+});
+
+sortSelect.addEventListener("change", (event) => {
+  state.sortBy = event.target.value;
   renderAll();
 });
 
@@ -690,13 +777,19 @@ sortFastCheckbox.addEventListener("change", (event) => {
 resetFiltersBtn.addEventListener("click", () => {
   state.category = "Semua";
   state.searchQuery = "";
+  state.maxTime = null;
   state.matchFilter = "all";
+  state.sortBy = "best";
   state.sortFast = false;
 
   categoryTabs.forEach((t) => t.classList.toggle("active", t.dataset.category === "Semua"));
+  categorySelect.value = "Semua";
   recipeSearchInput.value = "";
+  maxTimeInput.value = "";
   matchFilterSelect.value = "all";
+  sortSelect.value = "best";
   sortFastCheckbox.checked = false;
+  filterValidationMsg.hidden = true;
   renderAll();
 });
 
@@ -795,12 +888,89 @@ drawerModal.addEventListener("click", (event) => {
   if (event.target === drawerModal) closeDrawerModal();
 });
 
+function startCheckout(planId) {
+  const plan = SAAS_PLANS.find((p) => p.id === planId) || SAAS_PLANS[0];
+  trackPayClick(plan.id, plan.name, plan.price);
+  const currentParams = new URLSearchParams(window.location.search);
+  const targetParams = new URLSearchParams();
+  targetParams.set("plan", plan.id);
+  const utm = currentParams.get("utm_source") || currentParams.get("src");
+  if (utm) targetParams.set("utm_source", utm);
+  window.location.href = `checkout.html?${targetParams.toString()}`;
+}
+
+function renderPricingSection() {
+  const freeCard = `
+    <article class="pricing-card">
+      <div class="pricing-badge">Paket Dasar</div>
+      <h3>WhatToCook Free</h3>
+      <div class="pricing-price">Rp 0 <span>/ selamanya</span></div>
+      <p class="pricing-desc">Pencari menu resep harian dari bahan sisa di kulkas.</p>
+      <ul class="pricing-features">
+        <li>✓ Pencarian 18 resep berdasarkan bahan</li>
+        <li>✓ Filter kategori &amp; waktu masak</li>
+        <li>✓ Daftar belanja dasar</li>
+      </ul>
+      <a href="#ingredient-form" class="btn btn-secondary" style="width:100%;">Pakai Gratis</a>
+    </article>
+  `;
+
+  const paidCards = SAAS_PLANS.map(
+    (plan, index) => `
+      <article class="pricing-card ${index === 0 ? "featured" : ""}">
+        <div class="pricing-badge ${index === 0 ? "accent" : ""}">${escapeHtml(plan.badge)}</div>
+        <h3>${escapeHtml(plan.name)}</h3>
+        <div class="pricing-price">${formatRupiah(plan.price)} <span>${escapeHtml(plan.period)}</span></div>
+        <p class="pricing-desc">${escapeHtml(plan.description)}</p>
+        <ul class="pricing-features">
+          ${plan.features.map((f) => `<li>✓ ${escapeHtml(f)}</li>`).join("")}
+        </ul>
+        <button type="button" class="btn btn-primary" style="width:100%;" data-buy-plan="${escapeHtml(plan.id)}">
+          Pesan &amp; Bayar →
+        </button>
+      </article>
+    `
+  ).join("");
+
+  pricingGrid.innerHTML = freeCard + paidCards;
+}
+
+pricingGrid.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-buy-plan]");
+  if (!btn) return;
+  startCheckout(btn.dataset.buyPlan);
+});
+
+quickPlanPayBtn.addEventListener("click", () => {
+  startCheckout(quickPlanSelect.value);
+});
+
+openInsightBtn.addEventListener("click", () => {
+  renderInsightModal(insightContent);
+  insightModal.hidden = false;
+  document.body.style.overflow = "hidden";
+});
+
+function closeInsightModal() {
+  insightModal.hidden = true;
+  if (recipeModal.hidden && drawerModal.hidden) {
+    document.body.style.overflow = "";
+  }
+}
+
+closeInsightBtn.addEventListener("click", closeInsightModal);
+insightModal.addEventListener("click", (event) => {
+  if (event.target === insightModal) closeInsightModal();
+});
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeRecipeModal();
     closeDrawerModal();
+    closeInsightModal();
   }
 });
 
 // Initial Render
+renderPricingSection();
 renderAll();

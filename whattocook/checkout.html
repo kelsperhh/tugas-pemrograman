@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout Paket — WhatToCook (Mode Demo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="demo-banner-top" role="note">
+    <strong>⚠️ MODE DEMO — BUKAN PEMBAYARAN SUNGGUHAN:</strong>
+    Alur checkout ini adalah simulasi pembayaran manual untuk tugas kuliah. Jangan mentransfer
+    uang sungguhan atau memasukkan data sensitif asli.
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="index.html" class="brand" aria-label="Kembali ke WhatToCook">
+        <span class="brand-icon" aria-hidden="true">🍳</span>
+        <div>
+          <span class="brand-name">WhatToCook</span>
+          <span class="brand-tag">Checkout SaaS • Mode Demo</span>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <button id="open-insight-btn" class="btn btn-ghost" type="button">
+          <span>📊 Insight</span>
+        </button>
+        <a href="index.html" class="btn btn-secondary">← Kembali ke Resep</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="checkout-main">
+    <div class="container">
+      <!-- Stepper -->
+      <ol class="checkout-stepper" aria-label="Tahapan Pembayaran">
+        <li class="step-item active" data-step-indicator="1">
+          <span class="step-num">1</span>
+          <span>Paket &amp; Data</span>
+        </li>
+        <li class="step-item" data-step-indicator="2">
+          <span class="step-num">2</span>
+          <span>Instruksi Bayar</span>
+        </li>
+        <li class="step-item" data-step-indicator="3">
+          <span class="step-num">3</span>
+          <span>Konfirmasi Bukti</span>
+        </li>
+        <li class="step-item" data-step-indicator="4">
+          <span class="step-num">4</span>
+          <span>Pesanan Diterima</span>
+        </li>
+      </ol>
+
+      <div class="checkout-layout">
+        <!-- Left Column: Active Step Form -->
+        <div class="checkout-card">
+          <!-- STEP 1 -->
+          <section id="step-1" class="checkout-step">
+            <div class="demo-pill-inline">Langkah 1 dari 4 • Pembayaran Manual (Mode Demo)</div>
+            <h1 style="font-size: 1.65rem; margin-top: 0.5rem;">Pilih Paket &amp; Data Pembeli</h1>
+            <p class="checkout-sub">
+              Lengkapi formulir di bawah ini. Kolom nama hanya menerima huruf dan kolom nomor hanya
+              menerima angka.
+            </p>
+
+            <form id="buyer-form" class="form-grid" novalidate>
+              <div class="form-field full">
+                <label for="plan-select">Pilih Paket / Produk Digital (Dropdown) *</label>
+                <select id="plan-select" required></select>
+              </div>
+
+              <div class="form-field">
+                <label for="qty-input">Jumlah Paket / Durasi (Angka saja) *</label>
+                <input
+                  id="qty-input"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
+                  value="1"
+                  placeholder="1"
+                  required
+                />
+                <span class="field-hint" id="qty-hint">Hanya angka (1–12).</span>
+              </div>
+
+              <div class="form-field">
+                <label for="payment-method-select">Metode Pembayaran (Dropdown) *</label>
+                <select id="payment-method-select" required></select>
+              </div>
+
+              <div class="form-field">
+                <label for="buyer-name">Nama Lengkap (Huruf saja) *</label>
+                <input
+                  id="buyer-name"
+                  type="text"
+                  placeholder="Contoh: Farah Najla"
+                  required
+                />
+                <span class="field-hint" id="name-hint">Hanya huruf dan spasi yang diperbolehkan.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="buyer-wa">Nomor WhatsApp (Angka saja) *</label>
+                <input
+                  id="buyer-wa"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="14"
+                  placeholder="Contoh: 081234567890"
+                  required
+                />
+                <span class="field-hint" id="wa-hint">Hanya angka (10–14 digit).</span>
+              </div>
+
+              <div class="form-field">
+                <label for="buyer-email">Email Aktif *</label>
+                <input
+                  id="buyer-email"
+                  type="email"
+                  placeholder="Contoh: nama@email.com"
+                  required
+                />
+                <span class="field-hint" id="email-hint">Untuk pengiriman akses digital (simulasi).</span>
+              </div>
+
+              <div class="form-field">
+                <label for="channel-select">Tahu WhatToCook dari mana? (Dropdown) *</label>
+                <select id="channel-select" required>
+                  <option value="instagram">Instagram</option>
+                  <option value="tiktok">TikTok</option>
+                  <option value="threads">Threads</option>
+                  <option value="teman-dosen">Teman / Dosen</option>
+                  <option value="langsung">Langsung / Lainnya</option>
+                </select>
+              </div>
+
+              <p id="step1-error" class="validation-msg full" role="alert" hidden></p>
+
+              <div class="form-actions full">
+                <button type="submit" class="btn btn-primary">
+                  Lanjut ke Instruksi Pembayaran →
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- STEP 2 -->
+          <section id="step-2" class="checkout-step" hidden>
+            <div class="demo-pill-inline">Langkah 2 dari 4 • Instruksi Pembayaran (Mode Demo)</div>
+            <h1 style="font-size: 1.65rem; margin-top: 0.5rem;">Instruksi Pembayaran</h1>
+            <p class="checkout-sub">
+              Silakan ikuti petunjuk di bawah. Informasi rekening/QRIS di bawah menggunakan
+              <strong>placeholder demo</strong> dan bukan pembayaran sungguhan.
+            </p>
+
+            <div id="payment-instruction-box" class="instruction-box"></div>
+
+            <div class="form-actions" style="margin-top: 1.25rem;">
+              <button type="button" id="back-to-step1-btn" class="btn btn-secondary">
+                ← Ubah Data
+              </button>
+              <button type="button" id="go-to-step3-btn" class="btn btn-primary">
+                Saya Sudah Transfer / Lanjut Konfirmasi →
+              </button>
+            </div>
+          </section>
+
+          <!-- STEP 3 -->
+          <section id="step-3" class="checkout-step" hidden>
+            <div class="demo-pill-inline">Langkah 3 dari 4 • Konfirmasi Bukti Bayar</div>
+            <h1 style="font-size: 1.65rem; margin-top: 0.5rem;">Konfirmasi Pembayaran</h1>
+            <p class="checkout-sub">
+              Isi detail konfirmasi pembayaran di bawah ini, atau kirim konfirmasi langsung lewat
+              WhatsApp tim.
+            </p>
+
+            <form id="confirm-form" class="form-grid" novalidate>
+              <div class="form-field">
+                <label for="sender-name">Nama Pengirim Rekening/E-Wallet (Huruf saja) *</label>
+                <input
+                  id="sender-name"
+                  type="text"
+                  placeholder="Contoh: Farah Najla"
+                  required
+                />
+                <span class="field-hint" id="sender-hint">Hanya huruf dan spasi.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="paid-amount">Nominal yang Ditransfer (Angka saja) *</label>
+                <input
+                  id="paid-amount"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="Contoh: 15000"
+                  required
+                />
+                <span class="field-hint" id="amount-hint">Hanya angka (tanpa titik/koma).</span>
+              </div>
+
+              <div class="form-field full">
+                <label for="proof-file">Unggah Bukti Bayar (Simulasi Mode Demo)</label>
+                <input
+                  id="proof-file"
+                  type="file"
+                  accept="image/*,.pdf"
+                />
+                <span class="field-hint" id="proof-hint">Opsional dalam mode demo — file tidak dikirim ke server eksternal.</span>
+              </div>
+
+              <p id="step3-error" class="validation-msg full" role="alert" hidden></p>
+
+              <div class="form-actions full">
+                <button type="button" id="back-to-step2-btn" class="btn btn-secondary">
+                  ← Lihat Instruksi Lagi
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  Kirim Konfirmasi Pembayaran ✓
+                </button>
+                <a id="wa-confirm-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                  💬 Konfirmasi via WhatsApp
+                </a>
+              </div>
+            </form>
+          </section>
+
+          <!-- STEP 4 -->
+          <section id="step-4" class="checkout-step" hidden>
+            <div class="receipt-status-banner">
+              <span class="status-badge-pending">⏳ Status: Menunggu Konfirmasi Pembayaran</span>
+              <span class="demo-pill-inline">Mode Demo — Bukan Transaksi Asli</span>
+            </div>
+
+            <h1 style="font-size: 1.7rem; margin-top: 0.75rem;">Pesanan Diterima!</h1>
+            <p class="checkout-sub">
+              Terima kasih! Pesanan dan konfirmasi pembayaran kamu telah dicatat dengan status
+              <strong>Menunggu Konfirmasi Pembayaran</strong> oleh tim WhatToCook.
+            </p>
+
+            <div id="final-receipt-box" class="receipt-box"></div>
+
+            <div class="form-actions" style="margin-top: 1.25rem;">
+              <a href="index.html" class="btn btn-primary">🍳 Kembali ke WhatToCook</a>
+              <button type="button" id="view-insight-after-order-btn" class="btn btn-secondary">
+                📊 Lihat Data Insight Tercatat
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Live Order Summary -->
+        <aside class="summary-card" aria-label="Ringkasan Pesanan">
+          <div class="demo-pill-inline" style="margin-bottom: 0.7rem;">Ringkasan Pesanan</div>
+          <h2 id="summary-plan-name" style="font-size: 1.25rem;">WhatToCook Pro</h2>
+          <p id="summary-plan-desc" class="summary-desc"></p>
+
+          <ul id="summary-features" class="summary-features"></ul>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-row">
+            <span>Harga Paket</span>
+            <strong id="summary-unit-price">Rp 15.000</strong>
+          </div>
+          <div class="summary-row">
+            <span>Jumlah</span>
+            <strong id="summary-qty">1</strong>
+          </div>
+          <div class="summary-row">
+            <span>Biaya Layanan</span>
+            <strong>Rp 0</strong>
+          </div>
+          <div class="summary-row total">
+            <span>Total Tagihan</span>
+            <strong id="summary-total">Rp 15.000</strong>
+          </div>
+
+          <div class="summary-note">
+            <strong>Transparansi Mode Demo:</strong> Status akhir pesanan adalah
+            <em>Menunggu Konfirmasi Pembayaran</em> dan tidak memakai data rekening palsu.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Insight Modal -->
+  <div id="insight-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="insight-title">
+    <div class="modal-card">
+      <button id="close-insight-btn" class="modal-close" type="button" aria-label="Tutup insight">&times;</button>
+      <div id="insight-content"></div>
+    </div>
+  </div>
+
+  <script src="recipes.js"></script>
+  <script src="analytics.js"></script>
+  <script src="checkout.js"></script>
+</body>
+</html>

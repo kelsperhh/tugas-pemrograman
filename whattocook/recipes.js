@@ -536,3 +536,94 @@ const RECIPES = [
       "Bagian pinggiran roti tawar yang sering disisihkan tetap enak dipakai untuk dessert panggang ini."
   }
 ];
+
+const SAAS_PLANS = [
+  {
+    id: "pro-monthly",
+    name: "WhatToCook Pro — Bulanan",
+    badge: "Paling Populer",
+    price: 15000,
+    period: "/ bulan",
+    type: "Langganan SaaS",
+    description:
+      "Untuk anak kos & keluarga yang ingin meal planner mingguan otomatis dan bebas batas.",
+    features: [
+      "Meal Planner mingguan otomatis dari stok kulkas",
+      "Ekspor Daftar Belanja ke PDF / WhatsApp",
+      "Filter nutrisi & kalkulator takaran porsi otomatis",
+      "Simpan resep favorit tanpa batas"
+    ]
+  },
+  {
+    id: "ebook-mealprep",
+    name: "E-Book & Template Meal Prep",
+    badge: "Produk Digital",
+    price: 25000,
+    period: "sekali beli",
+    type: "Produk Digital",
+    description:
+      "Panduan digital 50 resep hemat anak kos + template spreadsheet kontrol belanja anti food-waste.",
+    features: [
+      "PDF 50 Resep Hemat & Cepat (< 15 menit)",
+      "Template Meal Prep & Budget Belanja Mingguan",
+      "Panduan penyimpanan sayur/lauk agar awet 2x lebih lama",
+      "Akses link unduhan digital permanen"
+    ]
+  },
+  {
+    id: "pro-yearly",
+    name: "WhatToCook Pro — Tahunan",
+    badge: "Hemat 72%",
+    price: 49000,
+    period: "/ tahun",
+    type: "Langganan + E-Book",
+    description:
+      "Akses penuh seluruh fitur WhatToCook Pro selama 12 bulan plus bonus paket E-Book digital.",
+    features: [
+      "Semua fitur WhatToCook Pro selama 1 tahun penuh",
+      "Bonus E-Book & Template Meal Prep (senilai Rp 25.000)",
+      "Prioritas permintaan resep baru setiap minggu",
+      "Tanpa perpanjangan otomatis yang mengejutkan"
+    ]
+  }
+];
+
+const PAYMENT_METHODS = [
+  {
+    id: "qris-tim",
+    label: "QRIS Milik Tim (Mode Demo)",
+    accountTitle: "[QRIS PLACEHOLDER — MODE DEMO]",
+    accountNumber: "[SCAN QRIS TIM ASLI DI SINI]",
+    accountOwner: "[NAMA MERCHANTS / TIM WHATTOCOOK]",
+    instructions: [
+      "Buka aplikasi e-wallet atau mobile banking pilihanmu (dalam mode demo, jangan transfer uang sungguhan).",
+      "Pada versi produksi, bagian ini menampilkan gambar [QRIS] resmi milik tim.",
+      "Masukkan nominal tepat sesuai Total Pembayaran di ringkasan pesanan.",
+      "Setelah selesai, unggah nama file bukti bayar atau konfirmasi lewat formulir di bawah."
+    ]
+  },
+  {
+    id: "bank-transfer",
+    label: "Transfer Bank Manual (Mode Demo)",
+    accountTitle: "[NAMA BANK PLACEHOLDER — MODE DEMO]",
+    accountNumber: "[NO. REKENING TIM / PLACEHOLDER]",
+    accountOwner: "[ATAS NAMA PEMILIK REKENING TIM]",
+    instructions: [
+      "Lakukan transfer ke [NAMA BANK] dengan nomor rekening [REKENING] atas nama [ATAS NAMA TIM].",
+      "Penting: Mode ini adalah simulasi demo tugas kuliah — jangan memakai nomor rekening palsu atau mentransfer dana sungguhan.",
+      "Simpan tangkapan layar bukti transfer lalu lanjutkan ke tahap Konfirmasi Bukti Bayar."
+    ]
+  },
+  {
+    id: "ewallet-tim",
+    label: "E-Wallet GoPay / OVO / DANA (Mode Demo)",
+    accountTitle: "[E-WALLET PLACEHOLDER — MODE DEMO]",
+    accountNumber: "[NOMOR E-WALLET TIM / PLACEHOLDER]",
+    accountOwner: "[ATAS NAMA TIM WHATTOCOOK]",
+    instructions: [
+      "Kirim saldo ke nomor [E-WALLET TIM] sesuai total tagihan pada ringkasan pesanan.",
+      "Cantumkan Kode Pesanan pada kolom berita/catatan transfer.",
+      "Isi formulir konfirmasi pembayaran di langkah berikutnya agar status tercatat menunggu verifikasi."
+    ]
+  }
+];
