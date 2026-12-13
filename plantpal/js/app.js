@@ -12,21 +12,48 @@
     plantSearch: "",
     plantTypeFilter: "semua",
     plantStatusFilter: "semua",
+    plantSortFilter: "jadwal",
     scheduleFilter: "semua",
+    scheduleTypeFilter: "semua",
     tipsCategory: "semua",
     tipsSearch: "",
     editingPlantId: null,
     detailPlantId: null,
     deletingPlantId: null,
-    pendingPhotoData: ""
+    pendingPhotoData: "",
+    activeOrder: null
   };
 
   const PAGE_TITLES = {
     beranda: "Beranda",
     tanaman: "Tanaman Saya",
     jadwal: "Jadwal Penyiraman",
-    tips: "Tips Perawatan Tanaman"
+    tips: "Tips Perawatan Tanaman",
+    paket: "Paket & Langganan"
   };
+
+  const SAAS_PLANS = {
+    "pro-bulanan": {
+      id: "pro-bulanan",
+      name: "PlantPal Pro Bulanan",
+      price: 29000,
+      priceLabel: "Rp 29.000 / bulan"
+    },
+    "pro-tahunan": {
+      id: "pro-tahunan",
+      name: "PlantPal Pro Tahunan",
+      price: 249000,
+      priceLabel: "Rp 249.000 / tahun"
+    },
+    "ebook-panduan": {
+      id: "ebook-panduan",
+      name: "E-Book Panduan Tanaman Pemula",
+      price: 15000,
+      priceLabel: "Rp 15.000 (Sekali Bayar)"
+    }
+  };
+
+  const ANALYTICS_STORAGE_KEY = "plantpal_analytics_v1";
 
   // Referensi DOM utama
   const dom = {
@@ -63,10 +90,12 @@
     plantSearchInput: document.getElementById("plant-search-input"),
     plantTypeFilter: document.getElementById("plant-type-filter"),
     plantStatusFilter: document.getElementById("plant-status-filter"),
+    plantSortFilter: document.getElementById("plant-sort-filter"),
     plantsGrid: document.getElementById("plants-grid"),
 
     // Jadwal Penyiraman
     scheduleTabs: document.querySelectorAll("[data-schedule-filter]"),
+    scheduleTypeFilter: document.getElementById("schedule-type-filter"),
     tabCountAll: document.getElementById("tab-count-all"),
     tabCountOverdue: document.getElementById("tab-count-overdue"),
     tabCountToday: document.getElementById("tab-count-today"),
@@ -75,6 +104,7 @@
 
     // Tips Perawatan
     tipsSearchInput: document.getElementById("tips-search-input"),
+    tipsCategorySelect: document.getElementById("tips-category-select"),
     tipCategoryTabs: document.querySelectorAll("[data-tip-category]"),
     tipsGrid: document.getElementById("tips-grid"),
 
@@ -87,6 +117,7 @@
     plantNameInput: document.getElementById("plant-name-input"),
     plantTypeInput: document.getElementById("plant-type-input"),
     plantFrequencyInput: document.getElementById("plant-frequency-input"),
+    plantLocationInput: document.getElementById("plant-location-input"),
     plantAddedInput: document.getElementById("plant-added-input"),
     plantWateredInput: document.getElementById("plant-watered-input"),
     plantPhotoInput: document.getElementById("plant-photo-input"),
@@ -114,10 +145,45 @@
     detailFrequency: document.getElementById("detail-frequency"),
     detailLastWatered: document.getElementById("detail-last-watered"),
     detailNextWater: document.getElementById("detail-next-water"),
+    detailLocation: document.getElementById("detail-location"),
     detailNotes: document.getElementById("detail-notes"),
     detailEditBtn: document.getElementById("detail-edit-btn"),
     detailDeleteBtn: document.getElementById("detail-delete-btn"),
     detailWaterBtn: document.getElementById("detail-water-btn"),
+
+    // Checkout & Analitik
+    checkoutModal: document.getElementById("checkout-modal"),
+    checkoutForm: document.getElementById("checkout-form"),
+    checkoutPlanSelect: document.getElementById("checkout-plan-select"),
+    checkoutSummaryPlan: document.getElementById("checkout-summary-plan"),
+    checkoutSummaryPrice: document.getElementById("checkout-summary-price"),
+    checkoutNameInput: document.getElementById("checkout-name-input"),
+    checkoutPhoneInput: document.getElementById("checkout-phone-input"),
+    checkoutEmailInput: document.getElementById("checkout-email-input"),
+    checkoutMethodSelect: document.getElementById("checkout-method-select"),
+    errorCheckoutName: document.getElementById("error-checkout-name"),
+    errorCheckoutPhone: document.getElementById("error-checkout-phone"),
+    errorCheckoutEmail: document.getElementById("error-checkout-email"),
+    checkoutInstructionStep: document.getElementById("checkout-instruction-step"),
+    instrOrderId: document.getElementById("instr-order-id"),
+    instrPlanName: document.getElementById("instr-plan-name"),
+    instrAmount: document.getElementById("instr-amount"),
+    instrTransferBox: document.getElementById("instr-transfer-box"),
+    instrQrisBox: document.getElementById("instr-qris-box"),
+    paymentConfirmForm: document.getElementById("payment-confirm-form"),
+    confirmSenderInput: document.getElementById("confirm-sender-input"),
+    confirmAmountInput: document.getElementById("confirm-amount-input"),
+    errorConfirmSender: document.getElementById("error-confirm-sender"),
+    errorConfirmAmount: document.getElementById("error-confirm-amount"),
+    checkoutReceivedStep: document.getElementById("checkout-received-step"),
+    receivedOrderId: document.getElementById("received-order-id"),
+    receivedPlanName: document.getElementById("received-plan-name"),
+    analyticsVisits: document.getElementById("analytics-visits"),
+    analyticsSourceHint: document.getElementById("analytics-source-hint"),
+    analyticsCtaClicks: document.getElementById("analytics-cta-clicks"),
+    analyticsCheckoutStarts: document.getElementById("analytics-checkout-starts"),
+    analyticsPurchases: document.getElementById("analytics-purchases"),
+    analyticsOrdersList: document.getElementById("analytics-orders-list"),
 
     // Modal Konfirmasi Hapus
     deleteConfirmModal: document.getElementById("delete-confirm-modal"),
@@ -431,6 +497,19 @@
       return matchQuery && matchType && matchStatus;
     });
 
+    filtered.sort((a, b) => {
+      if (state.plantSortFilter === "nama-asc") {
+        return a.plant.name.localeCompare(b.plant.name, "id");
+      }
+      if (state.plantSortFilter === "nama-desc") {
+        return b.plant.name.localeCompare(a.plant.name, "id");
+      }
+      if (state.plantSortFilter === "terbaru") {
+        return diffDaysISO(a.plant.addedDate, b.plant.addedDate);
+      }
+      return a.info.daysRemaining - b.info.daysRemaining;
+    });
+
     if (filtered.length === 0) {
       const isEmptyAll = enriched.length === 0;
       dom.plantsGrid.innerHTML = `
@@ -523,9 +602,13 @@
     });
 
     const sorted = [...enriched].sort((a, b) => a.info.daysRemaining - b.info.daysRemaining);
-    const filtered = sorted.filter(
-      (item) => state.scheduleFilter === "semua" || item.info.status === state.scheduleFilter
-    );
+    const filtered = sorted.filter((item) => {
+      const matchStatus =
+        state.scheduleFilter === "semua" || item.info.status === state.scheduleFilter;
+      const matchType =
+        state.scheduleTypeFilter === "semua" || item.plant.type === state.scheduleTypeFilter;
+      return matchStatus && matchType;
+    });
 
     if (filtered.length === 0) {
       dom.scheduleList.innerHTML = `
@@ -614,6 +697,9 @@
   function renderTips() {
     const query = state.tipsSearch.trim().toLowerCase();
 
+    if (dom.tipsCategorySelect) {
+      dom.tipsCategorySelect.value = state.tipsCategory;
+    }
     dom.tipCategoryTabs.forEach((tab) => {
       tab.classList.toggle("active", tab.dataset.tipCategory === state.tipsCategory);
     });
@@ -760,6 +846,9 @@
       dom.plantNameInput.value = plant.name;
       dom.plantTypeInput.value = plant.type;
       dom.plantFrequencyInput.value = plant.wateringFrequency;
+      if (dom.plantLocationInput) {
+        dom.plantLocationInput.value = plant.location || "";
+      }
       dom.plantAddedInput.value = plant.addedDate;
       dom.plantWateredInput.value = plant.lastWateredDate;
       dom.plantNotesInput.value = plant.notes || "";
@@ -774,6 +863,9 @@
       dom.plantForm.reset();
       dom.plantIdInput.value = "";
       dom.plantFrequencyInput.value = "3";
+      if (dom.plantLocationInput) {
+        dom.plantLocationInput.value = "";
+      }
       dom.plantAddedInput.value = today;
       dom.plantWateredInput.value = today;
       updatePhotoPreview("");
@@ -854,6 +946,7 @@
       name: dom.plantNameInput.value.trim(),
       type: dom.plantTypeInput.value,
       wateringFrequency: Number(dom.plantFrequencyInput.value),
+      location: dom.plantLocationInput ? dom.plantLocationInput.value : "",
       addedDate: dom.plantAddedInput.value,
       lastWateredDate: dom.plantWateredInput.value,
       photo: state.pendingPhotoData,
@@ -908,6 +1001,9 @@
     dom.detailFrequency.textContent = `Setiap ${Number(plant.wateringFrequency)} hari sekali`;
     dom.detailLastWatered.textContent = formatDateID(plant.lastWateredDate);
     dom.detailNextWater.textContent = `${formatDateID(info.nextWaterDate)} (${info.scheduleHint})`;
+    if (dom.detailLocation) {
+      dom.detailLocation.textContent = plant.location || "Belum ditentukan";
+    }
     dom.detailNotes.textContent =
       plant.notes || "Belum ada catatan perawatan khusus untuk tanaman ini.";
 
@@ -1030,10 +1126,16 @@
         state.plantSearch = "";
         state.plantTypeFilter = "semua";
         state.plantStatusFilter = "semua";
+        state.plantSortFilter = "jadwal";
         dom.plantSearchInput.value = "";
         dom.plantTypeFilter.value = "semua";
         dom.plantStatusFilter.value = "semua";
+        if (dom.plantSortFilter) dom.plantSortFilter.value = "jadwal";
         renderMyPlants(getPlantsWithInfo());
+      } else if (action === "select-plan") {
+        const planId = actionEl.dataset.plan || "pro-bulanan";
+        recordCtaClick(`pilih_paket_${planId}`);
+        openCheckoutModal(planId);
       }
     });
 
@@ -1050,20 +1152,38 @@
       state.plantStatusFilter = e.target.value;
       renderMyPlants(getPlantsWithInfo());
     });
+    if (dom.plantSortFilter) {
+      dom.plantSortFilter.addEventListener("change", (e) => {
+        state.plantSortFilter = e.target.value;
+        renderMyPlants(getPlantsWithInfo());
+      });
+    }
 
-    // Filter Tab Jadwal Penyiraman
+    // Filter Tab & Dropdown Jadwal Penyiraman
     dom.scheduleTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         state.scheduleFilter = tab.dataset.scheduleFilter;
         renderSchedule(getPlantsWithInfo());
       });
     });
+    if (dom.scheduleTypeFilter) {
+      dom.scheduleTypeFilter.addEventListener("change", (e) => {
+        state.scheduleTypeFilter = e.target.value;
+        renderSchedule(getPlantsWithInfo());
+      });
+    }
 
     // Pencarian & Filter Tips
     dom.tipsSearchInput.addEventListener("input", (e) => {
       state.tipsSearch = e.target.value;
       renderTips();
     });
+    if (dom.tipsCategorySelect) {
+      dom.tipsCategorySelect.addEventListener("change", (e) => {
+        state.tipsCategory = e.target.value;
+        renderTips();
+      });
+    }
     dom.tipCategoryTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         state.tipsCategory = tab.dataset.tipCategory;
@@ -1116,7 +1236,8 @@
     dom.confirmDeleteBtn.addEventListener("click", confirmDeletePlant);
 
     // Tutup modal saat klik area backdrop atau tekan tombol Escape
-    [dom.plantFormModal, dom.plantDetailModal, dom.deleteConfirmModal].forEach((overlay) => {
+    [dom.plantFormModal, dom.plantDetailModal, dom.deleteConfirmModal, dom.checkoutModal].forEach((overlay) => {
+      if (!overlay) return;
       overlay.addEventListener("click", (e) => {
         if (e.target === overlay) {
           overlay.hidden = true;
@@ -1130,8 +1251,389 @@
         closePlantFormModal();
         closeDetailModal();
         closeDeleteConfirmModal();
+        closeCheckoutModal();
       }
     });
+
+    // Checkout & Analitik
+    if (dom.checkoutPlanSelect) {
+      dom.checkoutPlanSelect.addEventListener("change", updateCheckoutSummary);
+    }
+    if (dom.checkoutForm) {
+      dom.checkoutForm.addEventListener("submit", handleCheckoutFormSubmit);
+    }
+    if (dom.paymentConfirmForm) {
+      dom.paymentConfirmForm.addEventListener("submit", handlePaymentConfirmSubmit);
+    }
+    const closeCheckoutBtn = document.getElementById("close-checkout-modal");
+    const cancelCheckoutBtn = document.getElementById("cancel-checkout-btn");
+    const backToCheckoutBtn = document.getElementById("back-to-checkout-btn");
+    const confirmViaWaBtn = document.getElementById("confirm-via-wa-btn");
+    const closeReceivedBtn = document.getElementById("close-received-btn");
+    const resetAnalyticsBtn = document.getElementById("reset-analytics-btn");
+
+    if (closeCheckoutBtn) closeCheckoutBtn.addEventListener("click", closeCheckoutModal);
+    if (cancelCheckoutBtn) cancelCheckoutBtn.addEventListener("click", closeCheckoutModal);
+    if (closeReceivedBtn) closeReceivedBtn.addEventListener("click", closeCheckoutModal);
+    if (backToCheckoutBtn) {
+      backToCheckoutBtn.addEventListener("click", () => {
+        dom.checkoutInstructionStep.hidden = true;
+        dom.checkoutForm.hidden = false;
+      });
+    }
+    if (confirmViaWaBtn) {
+      confirmViaWaBtn.addEventListener("click", handleConfirmViaWhatsApp);
+    }
+    if (resetAnalyticsBtn) {
+      resetAnalyticsBtn.addEventListener("click", () => {
+        const fresh = { visits: 1, ctaClicks: 0, checkoutStarts: 0, purchases: 0, lastSource: getTrafficSource(), orders: [] };
+        saveAnalytics(fresh);
+        renderAnalytics();
+        showToast("Data analitik kunjungan berhasil direset.");
+      });
+    }
+
+    // Terapkan pembatasan karakter huruf-saja & angka-saja pada input/query
+    document.querySelectorAll("[data-input-mode]").forEach((inputEl) => {
+      bindInputFilter(inputEl, inputEl.dataset.inputMode);
+    });
+  }
+
+  /* =========================================================
+     Pembatasan Input: Huruf Saja & Angka Saja
+     ========================================================= */
+
+  let lastInputWarnTime = 0;
+
+  function sanitizeByMode(value, mode) {
+    if (mode === "alpha") {
+      return value.replace(/[^a-zA-Z\s]/g, "");
+    }
+    if (mode === "numeric") {
+      return value.replace(/[^0-9]/g, "");
+    }
+    return value;
+  }
+
+  function warnBlockedInput(mode) {
+    const now = Date.now();
+    if (now - lastInputWarnTime < 1800) return;
+    lastInputWarnTime = now;
+    showToast(
+      mode === "alpha"
+        ? "Kolom ini hanya menerima huruf dan spasi."
+        : "Kolom ini hanya menerima angka (0–9).",
+      "warning"
+    );
+  }
+
+  function bindInputFilter(inputEl, mode) {
+    if (!inputEl || (mode !== "alpha" && mode !== "numeric")) return;
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const allowedControlKeys = [
+        "Backspace",
+        "Delete",
+        "Tab",
+        "Escape",
+        "Enter",
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End"
+      ];
+      if (allowedControlKeys.includes(e.key)) return;
+
+      const isValidChar =
+        mode === "alpha" ? /^[a-zA-Z\s]$/.test(e.key) : /^[0-9]$/.test(e.key);
+
+      if (!isValidChar) {
+        e.preventDefault();
+        warnBlockedInput(mode);
+      }
+    });
+
+    inputEl.addEventListener("input", () => {
+      const cleaned = sanitizeByMode(inputEl.value, mode);
+      if (inputEl.value !== cleaned) {
+        inputEl.value = cleaned;
+        warnBlockedInput(mode);
+      }
+    });
+  }
+
+  /* =========================================================
+     Analitik Kunjungan, Klik, & Pembelian (LocalStorage)
+     ========================================================= */
+
+  function getTrafficSource() {
+    const params = new URLSearchParams(window.location.search);
+    const utmSource = params.get("utm_source");
+    if (utmSource) return utmSource;
+    if (document.referrer) {
+      try {
+        return new URL(document.referrer).hostname;
+      } catch (e) {
+        return "referral";
+      }
+    }
+    return "langsung";
+  }
+
+  function loadAnalytics() {
+    try {
+      const raw = localStorage.getItem(ANALYTICS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          visits: Number(parsed.visits) || 0,
+          ctaClicks: Number(parsed.ctaClicks) || 0,
+          checkoutStarts: Number(parsed.checkoutStarts) || 0,
+          purchases: Number(parsed.purchases) || 0,
+          lastSource: parsed.lastSource || "langsung",
+          orders: Array.isArray(parsed.orders) ? parsed.orders : []
+        };
+      }
+    } catch (err) {
+      // Abaikan error penyimpanan
+    }
+    return {
+      visits: 0,
+      ctaClicks: 0,
+      checkoutStarts: 0,
+      purchases: 0,
+      lastSource: getTrafficSource(),
+      orders: []
+    };
+  }
+
+  function saveAnalytics(data) {
+    try {
+      localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(data));
+    } catch (err) {
+      // Abaikan error penyimpanan
+    }
+  }
+
+  function recordVisit() {
+    const data = loadAnalytics();
+    data.visits += 1;
+    data.lastSource = getTrafficSource();
+    saveAnalytics(data);
+  }
+
+  function recordCtaClick() {
+    const data = loadAnalytics();
+    data.ctaClicks += 1;
+    saveAnalytics(data);
+    renderAnalytics();
+  }
+
+  function recordCheckoutStart() {
+    const data = loadAnalytics();
+    data.checkoutStarts += 1;
+    saveAnalytics(data);
+    renderAnalytics();
+  }
+
+  function recordPurchase(order) {
+    const data = loadAnalytics();
+    data.purchases += 1;
+    data.orders.unshift(order);
+    if (data.orders.length > 10) data.orders = data.orders.slice(0, 10);
+    saveAnalytics(data);
+    renderAnalytics();
+  }
+
+  function renderAnalytics() {
+    if (!dom.analyticsVisits) return;
+    const data = loadAnalytics();
+    dom.analyticsVisits.textContent = data.visits;
+    dom.analyticsSourceHint.textContent = `Sumber terakhir: ${data.lastSource}`;
+    dom.analyticsCtaClicks.textContent = data.ctaClicks;
+    dom.analyticsCheckoutStarts.textContent = data.checkoutStarts;
+    dom.analyticsPurchases.textContent = data.purchases;
+
+    if (!dom.analyticsOrdersList) return;
+    if (data.orders.length === 0) {
+      dom.analyticsOrdersList.innerHTML =
+        '<p class="analytics-empty">Belum ada pesanan demo yang tercatat.</p>';
+      return;
+    }
+
+    dom.analyticsOrdersList.innerHTML = data.orders
+      .map(
+        (order) => `
+        <div class="analytics-order-item">
+          <div>
+            <strong>${escapeHTML(order.orderId)} — ${escapeHTML(order.planName)}</strong>
+            <small>${escapeHTML(order.buyerName)} (${escapeHTML(order.methodLabel)})</small>
+          </div>
+          <span class="order-status-pill">${escapeHTML(order.status)}</span>
+        </div>`
+      )
+      .join("");
+  }
+
+  /* =========================================================
+     Checkout Manual di Dalam Website (Opsi 2 - Mode Demo)
+     ========================================================= */
+
+  function formatRupiah(amount) {
+    return `Rp ${Number(amount || 0).toLocaleString("id-ID")}`;
+  }
+
+  function updateCheckoutSummary() {
+    if (!dom.checkoutPlanSelect) return;
+    const plan = SAAS_PLANS[dom.checkoutPlanSelect.value] || SAAS_PLANS["pro-bulanan"];
+    dom.checkoutSummaryPlan.textContent = plan.name;
+    dom.checkoutSummaryPrice.textContent = plan.priceLabel;
+  }
+
+  function clearCheckoutErrors() {
+    [
+      [dom.checkoutNameInput, dom.errorCheckoutName],
+      [dom.checkoutPhoneInput, dom.errorCheckoutPhone],
+      [dom.checkoutEmailInput, dom.errorCheckoutEmail],
+      [dom.confirmSenderInput, dom.errorConfirmSender],
+      [dom.confirmAmountInput, dom.errorConfirmAmount]
+    ].forEach(([input, errorEl]) => {
+      if (input) input.classList.remove("input-invalid");
+      if (errorEl) errorEl.textContent = "";
+    });
+  }
+
+  function openCheckoutModal(planId = "pro-bulanan") {
+    if (!dom.checkoutModal) return;
+    clearCheckoutErrors();
+    dom.checkoutForm.reset();
+    dom.paymentConfirmForm.reset();
+    dom.checkoutPlanSelect.value = SAAS_PLANS[planId] ? planId : "pro-bulanan";
+    updateCheckoutSummary();
+
+    dom.checkoutForm.hidden = false;
+    dom.checkoutInstructionStep.hidden = true;
+    dom.checkoutReceivedStep.hidden = true;
+    dom.checkoutModal.hidden = false;
+    recordCheckoutStart();
+    dom.checkoutNameInput.focus();
+  }
+
+  function closeCheckoutModal() {
+    if (!dom.checkoutModal) return;
+    dom.checkoutModal.hidden = true;
+  }
+
+  function handleCheckoutFormSubmit(event) {
+    event.preventDefault();
+    clearCheckoutErrors();
+
+    const name = dom.checkoutNameInput.value.trim();
+    const phone = dom.checkoutPhoneInput.value.trim();
+    const email = dom.checkoutEmailInput.value.trim();
+    const method = dom.checkoutMethodSelect.value;
+    const plan = SAAS_PLANS[dom.checkoutPlanSelect.value] || SAAS_PLANS["pro-bulanan"];
+
+    let isValid = true;
+    if (!name || name.length < 2) {
+      dom.checkoutNameInput.classList.add("input-invalid");
+      dom.errorCheckoutName.textContent = "Nama lengkap wajib diisi (hanya huruf).";
+      isValid = false;
+    }
+    if (!phone || phone.length < 9) {
+      dom.checkoutPhoneInput.classList.add("input-invalid");
+      dom.errorCheckoutPhone.textContent = "Nomor WhatsApp wajib diisi minimal 9 digit angka.";
+      isValid = false;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      dom.checkoutEmailInput.classList.add("input-invalid");
+      dom.errorCheckoutEmail.textContent = "Masukkan alamat email yang valid.";
+      isValid = false;
+    }
+
+    if (!isValid) {
+      showToast("Mohon lengkapi data pembeli dengan benar.", "warning");
+      return;
+    }
+
+    recordCtaClick();
+
+    const orderId = `PP-DEMO-${String(Date.now()).slice(-6)}`;
+    state.activeOrder = {
+      orderId,
+      planId: plan.id,
+      planName: plan.name,
+      price: plan.price,
+      buyerName: name,
+      phone,
+      email,
+      method,
+      methodLabel: method === "qris" ? "QRIS ([QRIS])" : "Transfer Bank ([REKENING])",
+      status: "Menunggu Konfirmasi Pembayaran"
+    };
+
+    dom.instrOrderId.textContent = orderId;
+    dom.instrPlanName.textContent = plan.name;
+    dom.instrAmount.textContent = formatRupiah(plan.price);
+    dom.instrTransferBox.hidden = method !== "transfer";
+    dom.instrQrisBox.hidden = method !== "qris";
+
+    dom.confirmSenderInput.value = name;
+    dom.confirmAmountInput.value = String(plan.price);
+
+    dom.checkoutForm.hidden = true;
+    dom.checkoutInstructionStep.hidden = false;
+  }
+
+  function handlePaymentConfirmSubmit(event) {
+    event.preventDefault();
+    clearCheckoutErrors();
+    if (!state.activeOrder) return;
+
+    const sender = dom.confirmSenderInput.value.trim();
+    const amountRaw = dom.confirmAmountInput.value.trim();
+    let isValid = true;
+
+    if (!sender || sender.length < 2) {
+      dom.confirmSenderInput.classList.add("input-invalid");
+      dom.errorConfirmSender.textContent = "Nama pengirim wajib diisi (hanya huruf).";
+      isValid = false;
+    }
+    if (!amountRaw || Number(amountRaw) <= 0) {
+      dom.confirmAmountInput.classList.add("input-invalid");
+      dom.errorConfirmAmount.textContent = "Nominal transfer wajib diisi dengan angka.";
+      isValid = false;
+    }
+
+    if (!isValid) return;
+
+    const completedOrder = {
+      ...state.activeOrder,
+      senderName: sender,
+      transferAmount: Number(amountRaw),
+      status: "Menunggu Konfirmasi Pembayaran",
+      createdAt: new Date().toISOString()
+    };
+
+    recordPurchase(completedOrder);
+
+    dom.receivedOrderId.textContent = completedOrder.orderId;
+    dom.receivedPlanName.textContent = completedOrder.planName;
+
+    dom.checkoutInstructionStep.hidden = true;
+    dom.checkoutReceivedStep.hidden = false;
+    showToast("Pesanan demo diterima dengan status Menunggu Konfirmasi Pembayaran.");
+  }
+
+  function handleConfirmViaWhatsApp() {
+    if (!state.activeOrder) return;
+    recordCtaClick();
+    const message = `Halo tim PlantPal, saya ingin konfirmasi pembayaran (Mode Demo) untuk pesanan ${state.activeOrder.orderId} - Paket ${state.activeOrder.planName} sebesar ${formatRupiah(state.activeOrder.price)} atas nama ${state.activeOrder.buyerName}.`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   }
 
   /* =========================================================
@@ -1140,8 +1642,10 @@
 
   function init() {
     state.plants = loadPlants();
+    recordVisit();
     bindEvents();
     renderAll();
+    renderAnalytics();
 
     const hashPage = window.location.hash.replace("#", "");
     if (PAGE_TITLES[hashPage]) {
