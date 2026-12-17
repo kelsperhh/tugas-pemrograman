@@ -2,6 +2,8 @@
 
 Repository ini berisi kumpulan proyek website untuk memenuhi tugas mata kuliah **Lab. Pemrograman** (syarat UAS). Setiap website ditempatkan di foldernya masing-masing agar terorganisasi dengan rapi dan tidak saling tumpang tindih.
 
+- **Video Pemasaran (TikTok):** Seluruh video pemasaran website diunggah di TikTok dengan username **[@tugas.lab.pemrograman](https://www.tiktok.com/@tugas.lab.pemrograman)** (Live Link: https://www.tiktok.com/@tugas.lab.pemrograman)
+
 ---
 
 ## Daftar Proyek Website
