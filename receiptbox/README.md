@@ -1,34 +1,42 @@
-# ReceiptBox — Digital Receipt & Warranty Organizer
+# ReceiptBox — Digital Receipt & Warranty Organizer (SaaS)
 
-**ReceiptBox** adalah aplikasi web statis berbasis HTML, CSS, dan vanilla JavaScript untuk menyimpan, mencari, dan mengelola struk belanja digital beserta masa berlaku garansi barang.
+**ReceiptBox** adalah aplikasi web SaaS berbasis HTML, CSS, dan vanilla JavaScript untuk menyimpan dan mengelola struk belanja digital, memantau masa berlaku garansi barang, menyediakan alur langganan checkout manual (Mode Demo), serta mencatat insight kunjungan, klik pesan/bayar, dan pembelian.
 
 ## Struktur Folder
 
 ```text
 ReceiptBox/
 ├── README.md          # Dokumentasi aplikasi ReceiptBox
-├── index.html         # Halaman utama dashboard, form, daftar struk & modal detail
+├── index.html         # Dashboard struk, form tambah, dropdown filter, paket SaaS & panel insight
+├── checkout.html      # Halaman checkout manual 4 langkah (Mode Demo — Bukan Pembayaran Sungguhan)
 ├── css/
-│   └── styles.css     # Stylesheet dashboard responsif (tema Putih, Navy, Biru)
+│   └── styles.css     # Stylesheet dashboard & checkout responsif (tema Putih, Navy, Biru)
 └── js/
+    ├── plans.js       # Data paket SaaS (Gratis, Pro, Bisnis) & helper format harga
+    ├── analytics.js   # Pelacakan kunjungan, sumber iklan (UTM), klik pesan, dan pembelian
     ├── storage.js     # Modul persistensi localStorage (prefix receiptbox_) & data demo
-    └── app.js         # Modul UI, validasi form, upload preview, pencarian, filter & modal
+    ├── app.js         # Logika UI dashboard, validasi ketat huruf/angka, pencarian pintar & modal
+    └── checkout.js    # Logika checkout manual 4 tahap & konfirmasi bukti bayar
 ```
 
 ## Fitur Utama
 
 1. **Dashboard Ringkasan**: Menampilkan total jumlah struk, total nilai belanja, jumlah garansi aktif, serta indikator pemakaian `localStorage`.
-2. **Form Tambah Struk & Validasi**: Input nama barang, nama toko, tanggal pembelian, harga, tanggal berakhir garansi (opsional), dan catatan.
-3. **Upload Foto Struk + Preview**: Mendukung klik maupun *drag-and-drop* untuk file gambar (`JPG`, `PNG`, `WEBP`, `GIF`) dengan batas ukuran maksimal **1,5 MB** dan pratinjau langsung sebelum disimpan.
-4. **Daftar Struk & Pengurutan**: Menampilkan daftar struk beserta status garansi, hitung mundur sisa hari, thumbnail struk, serta opsi pengurutan (*Terbaru Dibeli*, *Terlama Dibeli*, *Garansi Terdekat*, *Harga Tertinggi*).
-5. **Pencarian & Filter Status Garansi**:
-   - Pencarian real-time berdasarkan **nama barang**.
-   - Filter status garansi:
-     - **Aktif**: sisa masa garansi > 30 hari
-     - **Segera Berakhir**: sisa masa garansi 0–30 hari
-     - **Kedaluwarsa**: tanggal garansi sudah lewat (`< 0` hari)
-6. **Modal Detail & Hapus Struk**: Menampilkan seluruh detail pembelian, catatan, foto struk ukuran penuh, dan konfirmasi sebelum menghapus data.
-7. **Persistensi Lokal (`localStorage`)**: Seluruh data tersimpan menggunakan prefix key `receiptbox_` (`receiptbox_receipts_v1` dan `receiptbox_seeded_v1`) sehingga tetap bertahan setelah browser di-refresh. Tersedia juga tombol **Reset Data Demo** pada sidebar.
+2. **Dropdown Lengkap**:
+   - Dropdown **Kategori Barang** pada form dan filter daftar struk.
+   - Dropdown **Durasi Garansi** (`Tanpa Garansi`, `3 Bulan`, `6 Bulan`, `1 Tahun`, `2 Tahun`, `Manual`) yang otomatis menghitung tanggal berakhir garansi.
+   - Dropdown **Filter Status Garansi** dan **Pengurutan**.
+   - Dropdown **Paket Langganan** & **Siklus Tagihan** di halaman `checkout.html`.
+3. **Validasi Ketat Huruf/Angka & Pencarian Pintar**:
+   - Input `Nama Toko` dan `Nama Pemesan` hanya menerima **huruf dan spasi**; `Nama Barang` wajib mengandung huruf.
+   - Input `Harga` dan `Nomor WhatsApp` hanya menerima **angka (`0–9`)**.
+   - Pencarian otomatis mendeteksi mode query: mengetik **huruf** mencari berdasarkan nama barang/toko/kategori, sedangkan mengetik **angka** mencari berdasarkan harga/tanggal.
+4. **Upload Foto Struk + Preview**: Mendukung klik maupun *drag-and-drop* (`JPG`, `PNG`, `WEBP`, `GIF`, maks. 1,5 MB).
+5. **Alur Pembayaran SaaS (Checkout Manual — Mode Demo)**:
+   - 4 tahap: Pilih Paket & Data Pembeli → Instruksi Pembayaran (`[REKENING]` & `[QRIS]` placeholder) → Konfirmasi Bukti Bayar / WhatsApp → Pesanan Diterima berstatus **Menunggu Konfirmasi Pembayaran**.
+6. **Panel Insight & Analitik**:
+   - Mencatat **kunjungan** (termasuk `?utm_source=tiktok|instagram|threads`), **klik tombol pesan/bayar**, dan **pembelian checkout**.
+   - Mendukung ekspor **CSV / JSON** serta URL webhook opsional (mis. Google Apps Script / Cloudflare Worker) untuk rekap terpusat lintas pengunjung.
 
 ## Cara Menjalankan
 
@@ -38,10 +46,4 @@ Dari folder root repository (`tugas-pemrograman/`), jalankan server statis seder
 python3 -m http.server 8080
 ```
 
-Lalu buka di browser:
-
-```text
-http://localhost:8080/ReceiptBox/
-```
-
-Atau buka file `ReceiptBox/index.html` langsung di browser.
+Lalu buka `http://localhost:8080/ReceiptBox/` di browser.

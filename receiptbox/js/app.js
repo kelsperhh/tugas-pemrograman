@@ -1,19 +1,25 @@
 /* ==========================================================================
-   ReceiptBox — Dashboard UI, Validation, Search, Filter & Modal Controller
+   ReceiptBox — Dashboard UI, Strict Input Validation, Smart Search,
+   Dropdown Filters, SaaS Pricing & Insight Analytics Controller
    ========================================================================== */
 
 (function () {
   'use strict';
 
   const Storage = window.ReceiptBoxStorage;
+  const Plans = window.ReceiptBoxPlans;
+  const Analytics = window.ReceiptBoxAnalytics;
+
   const EXPIRING_SOON_DAYS = 30;
   const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
   const state = {
     receipts: [],
     filter: 'all',
+    categoryFilter: 'all',
     searchQuery: '',
     sortBy: 'newest',
+    billing: 'bulanan',
     pendingImageData: '',
     pendingImageName: '',
     pendingImageSize: 0,
@@ -49,8 +55,10 @@
     formAlert: document.getElementById('formAlert'),
     itemName: document.getElementById('itemName'),
     storeName: document.getElementById('storeName'),
+    itemCategory: document.getElementById('itemCategory'),
     purchaseDate: document.getElementById('purchaseDate'),
     itemPrice: document.getElementById('itemPrice'),
+    warrantyDuration: document.getElementById('warrantyDuration'),
     warrantyEndDate: document.getElementById('warrantyEndDate'),
     itemNotes: document.getElementById('itemNotes'),
     clearFormBtn: document.getElementById('clearFormBtn'),
@@ -65,9 +73,12 @@
 
     receiptListSection: document.getElementById('receiptListSection'),
     listSubtitle: document.getElementById('listSubtitle'),
+    warrantyFilterSelect: document.getElementById('warrantyFilterSelect'),
+    categoryFilterSelect: document.getElementById('categoryFilterSelect'),
     sortSelect: document.getElementById('sortSelect'),
     searchInput: document.getElementById('searchInput'),
     clearSearchBtn: document.getElementById('clearSearchBtn'),
+    searchModeBadge: document.getElementById('searchModeBadge'),
     warrantyFilterBar: document.getElementById('warrantyFilterBar'),
     filterCountAll: document.getElementById('filterCountAll'),
     filterCountActive: document.getElementById('filterCountActive'),
@@ -75,11 +86,29 @@
     filterCountExpired: document.getElementById('filterCountExpired'),
     receiptList: document.getElementById('receiptList'),
 
+    pricingSection: document.getElementById('harga'),
+    billingToggle: document.getElementById('billingToggle'),
+    pricingGrid: document.getElementById('pricingGrid'),
+
+    insightSection: document.getElementById('insight'),
+    insightVisits: document.getElementById('insightVisits'),
+    insightOrderClicks: document.getElementById('insightOrderClicks'),
+    insightPurchases: document.getElementById('insightPurchases'),
+    insightConversionRate: document.getElementById('insightConversionRate'),
+    trafficSourceList: document.getElementById('trafficSourceList'),
+    ordersHistoryList: document.getElementById('ordersHistoryList'),
+    exportCsvBtn: document.getElementById('exportCsvBtn'),
+    exportJsonBtn: document.getElementById('exportJsonBtn'),
+    resetInsightBtn: document.getElementById('resetInsightBtn'),
+    webhookForm: document.getElementById('webhookForm'),
+    webhookUrlInput: document.getElementById('webhookUrlInput'),
+
     detailModal: document.getElementById('detailModal'),
     detailModalTitle: document.getElementById('detailModalTitle'),
     detailWarrantyBadge: document.getElementById('detailWarrantyBadge'),
     detailItemName: document.getElementById('detailItemName'),
     detailStoreName: document.getElementById('detailStoreName'),
+    detailCategory: document.getElementById('detailCategory'),
     detailPurchaseDate: document.getElementById('detailPurchaseDate'),
     detailPrice: document.getElementById('detailPrice'),
     detailWarrantyDate: document.getElementById('detailWarrantyDate'),
@@ -127,6 +156,21 @@
     const yyyy = now.getFullYear();
     const mm = String(now.getMonth() + 1).padStart(2, '0');
     const dd = String(now.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function addMonthsISO(isoDate, months) {
+    if (!isoDate) return '';
+    const parts = String(isoDate).split('-');
+    if (parts.length !== 3) return '';
+    const year = Number(parts[0]);
+    const month = Number(parts[1]) - 1;
+    const day = Number(parts[2]);
+    const target = new Date(year, month + months, day);
+    if (Number.isNaN(target.getTime())) return '';
+    const yyyy = target.getFullYear();
+    const mm = String(target.getMonth() + 1).padStart(2, '0');
+    const dd = String(target.getDate()).padStart(2, '0');
     return `${yyyy}-${mm}-${dd}`;
   }
 
@@ -245,6 +289,9 @@
 
     dom.detailItemName.textContent = receipt.itemName;
     dom.detailStoreName.textContent = receipt.storeName;
+    if (dom.detailCategory) {
+      dom.detailCategory.textContent = receipt.category || 'Lainnya';
+    }
     dom.detailPurchaseDate.textContent = formatDateID(receipt.purchaseDate);
     dom.detailPrice.textContent = formatRupiah(receipt.price);
     dom.detailWarrantyDate.textContent = receipt.warrantyEndDate
@@ -282,6 +329,30 @@
   function closeSidebar() {
     dom.sidebar.classList.remove('open');
     dom.sidebarBackdrop.classList.remove('open');
+  }
+
+  // ---------- Warranty Duration Dropdown Sync ----------
+  function syncWarrantyEndDateFromDuration() {
+    const duration = dom.warrantyDuration ? dom.warrantyDuration.value : 'custom';
+    const purchaseDate = dom.purchaseDate.value;
+
+    if (duration === 'none') {
+      dom.warrantyEndDate.value = '';
+      dom.warrantyEndDate.readOnly = true;
+      return;
+    }
+
+    if (duration === 'custom') {
+      dom.warrantyEndDate.readOnly = false;
+      return;
+    }
+
+    dom.warrantyEndDate.readOnly = true;
+    const monthsMap = { '3m': 3, '6m': 6, '1y': 12, '2y': 24 };
+    const months = monthsMap[duration];
+    if (months && purchaseDate) {
+      dom.warrantyEndDate.value = addMonthsISO(purchaseDate, months);
+    }
   }
 
   // ---------- Form Validation & Image Handling ----------
@@ -376,6 +447,8 @@
   function resetReceiptForm() {
     dom.receiptForm.reset();
     dom.purchaseDate.value = getTodayISO();
+    if (dom.warrantyDuration) dom.warrantyDuration.value = '1y';
+    syncWarrantyEndDateFromDuration();
     setFormAlert('');
     setFieldError(dom.itemName, 'errItemName', '');
     setFieldError(dom.storeName, 'errStoreName', '');
@@ -399,6 +472,9 @@
     if (!itemName) {
       setFieldError(dom.itemName, 'errItemName', 'Nama barang wajib diisi.');
       valid = false;
+    } else if (!/[a-zA-Z\u00C0-\u024F]/.test(itemName) || /^\d+$/.test(itemName)) {
+      setFieldError(dom.itemName, 'errItemName', 'Nama barang harus mengandung huruf, tidak boleh angka saja.');
+      valid = false;
     } else if (itemName.length < 2) {
       setFieldError(dom.itemName, 'errItemName', 'Nama barang minimal 2 karakter.');
       valid = false;
@@ -408,6 +484,9 @@
 
     if (!storeName) {
       setFieldError(dom.storeName, 'errStoreName', 'Nama toko wajib diisi.');
+      valid = false;
+    } else if (!/^[a-zA-Z\u00C0-\u024F\s]+$/.test(storeName)) {
+      setFieldError(dom.storeName, 'errStoreName', 'Nama toko hanya boleh berisi huruf dan spasi.');
       valid = false;
     } else {
       setFieldError(dom.storeName, 'errStoreName', '');
@@ -420,8 +499,8 @@
       setFieldError(dom.purchaseDate, 'errPurchaseDate', '');
     }
 
-    if (priceRaw === '' || Number.isNaN(priceNum) || priceNum < 0) {
-      setFieldError(dom.itemPrice, 'errItemPrice', 'Masukkan harga yang valid (minimal Rp 0).');
+    if (priceRaw === '' || !/^[0-9]+$/.test(priceRaw) || Number.isNaN(priceNum) || priceNum < 0) {
+      setFieldError(dom.itemPrice, 'errItemPrice', 'Harga hanya boleh diisi angka (0–9).');
       valid = false;
     } else {
       setFieldError(dom.itemPrice, 'errItemPrice', '');
@@ -439,6 +518,38 @@
     }
 
     return valid;
+  }
+
+  // ---------- Smart Query Classification (Letters vs Digits) ----------
+  function classifySearchQuery(rawQuery) {
+    const trimmed = rawQuery.trim();
+    if (!trimmed) {
+      return { mode: 'all', label: 'Mode: Semua', query: '' };
+    }
+    if (/^[a-zA-Z\u00C0-\u024F\s]+$/.test(trimmed)) {
+      return { mode: 'letters', label: 'Mode: Huruf (Nama/Toko)', query: trimmed.toLowerCase() };
+    }
+    if (/^[0-9]+$/.test(trimmed)) {
+      return { mode: 'digits', label: 'Mode: Angka (Harga/Tanggal)', query: trimmed };
+    }
+    return { mode: 'mixed', label: 'Mode: Campuran', query: trimmed.toLowerCase() };
+  }
+
+  function matchesSmartSearch(item, searchInfo) {
+    if (!searchInfo.query) return true;
+
+    if (searchInfo.mode === 'letters') {
+      const textTargets = `${item.itemName} ${item.storeName} ${item.category || ''}`.toLowerCase();
+      return textTargets.includes(searchInfo.query);
+    }
+
+    if (searchInfo.mode === 'digits') {
+      const numericTargets = `${String(item.price || 0)} ${item.purchaseDate || ''} ${item.warrantyEndDate || ''}`;
+      return numericTargets.includes(searchInfo.query);
+    }
+
+    const allTargets = `${item.itemName} ${item.storeName} ${item.category || ''} ${String(item.price || 0)} ${item.purchaseDate || ''}`.toLowerCase();
+    return allTargets.includes(searchInfo.query);
   }
 
   // ---------- Filtering, Sorting & Rendering ----------
@@ -466,14 +577,20 @@
   }
 
   function getFilteredAndSortedReceipts() {
-    const query = state.searchQuery.trim().toLowerCase();
+    const searchInfo = classifySearchQuery(state.searchQuery);
+    if (dom.searchModeBadge) {
+      dom.searchModeBadge.textContent = searchInfo.label;
+    }
 
     const filtered = state.receipts.filter((item) => {
       const warranty = getWarrantyInfo(item.warrantyEndDate);
       if (state.filter !== 'all' && warranty.status !== state.filter) {
         return false;
       }
-      if (query && !item.itemName.toLowerCase().includes(query)) {
+      if (state.categoryFilter !== 'all' && (item.category || 'Lainnya') !== state.categoryFilter) {
+        return false;
+      }
+      if (!matchesSmartSearch(item, searchInfo)) {
         return false;
       }
       return true;
@@ -491,7 +608,6 @@
         const wb = b.warrantyEndDate || '9999-12-31';
         return wa.localeCompare(wb);
       }
-      // newest
       const dateCmp = (b.purchaseDate || '').localeCompare(a.purchaseDate || '');
       if (dateCmp !== 0) return dateCmp;
       return (b.createdAt || '').localeCompare(a.createdAt || '');
@@ -538,14 +654,21 @@
       btn.classList.toggle('active', btn.dataset.filter === state.filter);
     });
 
+    if (dom.warrantyFilterSelect) {
+      dom.warrantyFilterSelect.value = state.filter;
+    }
+    if (dom.categoryFilterSelect) {
+      dom.categoryFilterSelect.value = state.categoryFilter;
+    }
+
     const filterNavBtns = document.querySelectorAll('.sidebar-nav .nav-item[data-filter-nav]');
     const mainNavBtns = document.querySelectorAll('.sidebar-nav .nav-item[data-nav]');
 
     if (preferNavKey === 'dashboard' || (state.filter === 'all' && !preferNavKey && document.querySelector('.sidebar-nav .nav-item[data-nav="dashboard"].active'))) {
       mainNavBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === 'dashboard'));
       filterNavBtns.forEach((btn) => btn.classList.remove('active'));
-    } else if (preferNavKey === 'add') {
-      mainNavBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === 'add'));
+    } else if (preferNavKey === 'add' || preferNavKey === 'pricing' || preferNavKey === 'insight') {
+      mainNavBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === preferNavKey));
       filterNavBtns.forEach((btn) => btn.classList.remove('active'));
     } else {
       mainNavBtns.forEach((btn) => btn.classList.remove('active'));
@@ -567,7 +690,10 @@
     const items = getFilteredAndSortedReceipts();
 
     if (items.length === 0) {
-      const hasSearchOrFilter = state.searchQuery.trim() !== '' || state.filter !== 'all';
+      const hasSearchOrFilter =
+        state.searchQuery.trim() !== '' ||
+        state.filter !== 'all' ||
+        state.categoryFilter !== 'all';
       dom.receiptList.innerHTML = `
         <div class="empty-state">
           <div class="empty-state-icon" aria-hidden="true">
@@ -580,7 +706,7 @@
           <h3>${hasSearchOrFilter ? 'Tidak ada struk yang cocok' : 'Belum ada struk tersimpan'}</h3>
           <p>${
             hasSearchOrFilter
-              ? 'Coba ubah kata kunci pencarian nama barang atau pilih filter status garansi lain.'
+              ? 'Coba ubah kata kunci pencarian (huruf/angka) atau pilih filter kategori/garansi lain.'
               : 'Mulai tambahkan struk belanja pertama Anda melalui formulir di samping.'
           }</p>
           ${
@@ -595,6 +721,7 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
           state.filter = 'all';
+          state.categoryFilter = 'all';
           state.searchQuery = '';
           dom.searchInput.value = '';
           dom.clearSearchBtn.classList.add('hidden');
@@ -610,6 +737,7 @@
         const safeId = escapeHtml(item.id);
         const safeName = escapeHtml(item.itemName);
         const safeStore = escapeHtml(item.storeName);
+        const safeCategory = escapeHtml(item.category || 'Lainnya');
         const safeNotes = escapeHtml(item.notes);
         const safeDate = escapeHtml(formatDateID(item.purchaseDate));
         const safePrice = escapeHtml(formatRupiah(item.price));
@@ -635,6 +763,7 @@
               <div class="receipt-top">
                 <h3 class="receipt-title">${safeName}</h3>
                 <span class="status-badge ${warranty.badgeClass}">${escapeHtml(warranty.label)}</span>
+                <span class="category-chip">${safeCategory}</span>
               </div>
 
               <div class="receipt-meta">
@@ -685,11 +814,115 @@
       .join('');
   }
 
+  // ---------- SaaS Pricing & Insight Rendering ----------
+  function renderPricing() {
+    if (!dom.pricingGrid || !Plans) return;
+    const planOrder = ['gratis', 'pro', 'bisnis'];
+
+    dom.pricingGrid.innerHTML = planOrder
+      .map((planId) => {
+        const plan = Plans.SAAS_PLANS[planId];
+        const price = Plans.getPlanPrice(planId, state.billing);
+        const priceText = Plans.formatRupiah(price);
+        const billingLabel = price === 0 ? 'gratis selamanya' : Plans.getBillingLabel(state.billing);
+        const checkoutHref = `checkout.html?plan=${encodeURIComponent(planId)}&billing=${encodeURIComponent(state.billing)}`;
+
+        return `
+          <article class="pricing-card ${plan.featured ? 'featured' : ''}">
+            <div class="pricing-card-top">
+              <span class="status-badge ${plan.featured ? 'status-info' : 'status-none'}">${escapeHtml(plan.badge)}</span>
+              <h3>${escapeHtml(plan.name)}</h3>
+              <p>${escapeHtml(plan.tagline)}</p>
+            </div>
+            <div class="pricing-price-row">
+              <strong>${escapeHtml(priceText)}</strong>
+              <span>/ ${escapeHtml(billingLabel)}</span>
+            </div>
+            <ul class="pricing-features">
+              ${plan.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}
+            </ul>
+            <a
+              href="${checkoutHref}"
+              class="btn ${plan.featured ? 'btn-primary' : 'btn-secondary'} btn-block"
+              data-plan-cta="${escapeHtml(planId)}"
+            >
+              Pilih Paket &amp; Checkout →
+            </a>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  function renderInsight() {
+    if (!Analytics || !dom.insightVisits) return;
+    const data = Analytics.loadAnalytics();
+    const orders = Analytics.loadOrders();
+
+    dom.insightVisits.textContent = String(data.visits);
+    dom.insightOrderClicks.textContent = String(data.orderClicks);
+    dom.insightPurchases.textContent = String(data.purchases);
+
+    const conv = data.orderClicks > 0
+      ? Math.round((data.purchases / data.orderClicks) * 100)
+      : 0;
+    dom.insightConversionRate.textContent = `${conv}%`;
+
+    const sourceEntries = Object.entries(data.sources || {});
+    if (sourceEntries.length === 0) {
+      dom.trafficSourceList.innerHTML = '<p class="panel-subtitle">Belum ada trafik tercatat.</p>';
+    } else {
+      dom.trafficSourceList.innerHTML = sourceEntries
+        .map(([name, stats]) => `
+          <div class="source-row">
+            <strong>${escapeHtml(name)}</strong>
+            <span>${Number(stats.visits) || 0} kunjungan &bull; ${Number(stats.orderClicks) || 0} klik &bull; ${Number(stats.purchases) || 0} beli</span>
+          </div>
+        `)
+        .join('');
+    }
+
+    if (orders.length === 0) {
+      dom.ordersHistoryList.innerHTML = '<p class="panel-subtitle">Belum ada pesanan checkout manual.</p>';
+    } else {
+      dom.ordersHistoryList.innerHTML = orders
+        .slice(0, 6)
+        .map((ord) => `
+          <div class="order-row">
+            <div>
+              <strong>${escapeHtml(ord.orderId)} — ${escapeHtml(ord.planName)}</strong>
+              <small>${escapeHtml(ord.buyerName)} &bull; ${escapeHtml(formatRupiah(ord.amount))} &bull; Sumber: ${escapeHtml(ord.source || 'Langsung')}</small>
+            </div>
+            <span class="status-badge status-expiring">${escapeHtml(ord.status)}</span>
+          </div>
+        `)
+        .join('');
+    }
+
+    if (dom.webhookUrlInput) {
+      dom.webhookUrlInput.value = Analytics.getWebhookUrl();
+    }
+  }
+
+  function downloadTextFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function renderApp(preferNavKey) {
     const counts = computeStatusCounts(state.receipts);
     renderDashboardStats(counts);
     syncActiveFilterUI(preferNavKey);
     renderReceiptList();
+    renderPricing();
+    renderInsight();
   }
 
   // ---------- Actions ----------
@@ -750,6 +983,14 @@
         const target = btn.dataset.nav;
         if (target === 'add') {
           focusAddForm();
+        } else if (target === 'pricing' && dom.pricingSection) {
+          syncActiveFilterUI('pricing');
+          closeSidebar();
+          dom.pricingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (target === 'insight' && dom.insightSection) {
+          syncActiveFilterUI('insight');
+          closeSidebar();
+          dom.insightSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
           state.filter = 'all';
           renderApp('dashboard');
@@ -777,6 +1018,7 @@
           }
           state.receipts = result.receipts;
           state.filter = 'all';
+          state.categoryFilter = 'all';
           state.searchQuery = '';
           dom.searchInput.value = '';
           dom.clearSearchBtn.classList.add('hidden');
@@ -785,6 +1027,32 @@
           showToast('Data demo berhasil dimuat ulang.');
         }
       );
+    });
+
+    // Strict input enforcement: storeName = letters & spaces only; itemPrice = digits only
+    dom.storeName.addEventListener('input', () => {
+      const cleaned = dom.storeName.value.replace(/[^a-zA-Z\u00C0-\u024F\s]/g, '');
+      if (cleaned !== dom.storeName.value) {
+        dom.storeName.value = cleaned;
+      }
+    });
+
+    dom.itemPrice.addEventListener('input', () => {
+      const cleaned = dom.itemPrice.value.replace(/[^0-9]/g, '');
+      if (cleaned !== dom.itemPrice.value) {
+        dom.itemPrice.value = cleaned;
+      }
+    });
+
+    // Warranty duration dropdown sync
+    if (dom.warrantyDuration) {
+      dom.warrantyDuration.addEventListener('change', syncWarrantyEndDateFromDuration);
+    }
+    dom.purchaseDate.addEventListener('change', syncWarrantyEndDateFromDuration);
+    dom.warrantyEndDate.addEventListener('change', () => {
+      if (dom.warrantyDuration && !dom.warrantyEndDate.readOnly) {
+        dom.warrantyDuration.value = dom.warrantyEndDate.value ? 'custom' : 'none';
+      }
     });
 
     // Image input & drag-and-drop
@@ -831,8 +1099,10 @@
       const result = Storage.addReceipt({
         itemName: dom.itemName.value.trim(),
         storeName: dom.storeName.value.trim(),
+        category: dom.itemCategory ? dom.itemCategory.value : 'Lainnya',
         purchaseDate: dom.purchaseDate.value,
         price: Number(dom.itemPrice.value),
+        warrantyDuration: dom.warrantyDuration ? dom.warrantyDuration.value : 'custom',
         warrantyEndDate: dom.warrantyEndDate.value || '',
         notes: dom.itemNotes.value.trim(),
         imageData: state.pendingImageData,
@@ -853,7 +1123,7 @@
 
     dom.clearFormBtn.addEventListener('click', resetReceiptForm);
 
-    // Search, Filter & Sort
+    // Search, Dropdown Filters & Sort
     dom.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       dom.clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
@@ -867,6 +1137,19 @@
       renderReceiptList();
       dom.searchInput.focus();
     });
+
+    if (dom.warrantyFilterSelect) {
+      dom.warrantyFilterSelect.addEventListener('change', (e) => {
+        setFilter(e.target.value, false);
+      });
+    }
+
+    if (dom.categoryFilterSelect) {
+      dom.categoryFilterSelect.addEventListener('change', (e) => {
+        state.categoryFilter = e.target.value;
+        renderReceiptList();
+      });
+    }
 
     dom.warrantyFilterBar.addEventListener('click', (e) => {
       const btn = e.target.closest('.filter-pill');
@@ -893,6 +1176,96 @@
         handleDeleteRequest(id);
       }
     });
+
+    // Pricing billing toggle & checkout click tracking
+    if (dom.billingToggle) {
+      dom.billingToggle.addEventListener('click', () => {
+        state.billing = state.billing === 'bulanan' ? 'tahunan' : 'bulanan';
+        dom.billingToggle.classList.toggle('active', state.billing === 'tahunan');
+        dom.billingToggle.setAttribute('aria-checked', String(state.billing === 'tahunan'));
+        renderPricing();
+      });
+    }
+
+    if (dom.pricingGrid && Analytics && Plans) {
+      dom.pricingGrid.addEventListener('click', (e) => {
+        const cta = e.target.closest('[data-plan-cta]');
+        if (!cta) return;
+        const planId = cta.dataset.planCta;
+        const amount = Plans.getPlanPrice(planId, state.billing);
+        Analytics.trackOrderClick(planId, state.billing, amount);
+        renderInsight();
+      });
+    }
+
+    // Insight exports, webhook & reset
+    if (dom.exportCsvBtn && Analytics) {
+      dom.exportCsvBtn.addEventListener('click', () => {
+        const data = Analytics.loadAnalytics();
+        const header = 'event_id,type,source,plan,billing,amount,order_id,timestamp\n';
+        const rows = data.events
+          .map((ev) => [
+            ev.id,
+            ev.type,
+            ev.source,
+            ev.planId,
+            ev.billing,
+            ev.amount,
+            ev.orderId,
+            ev.timestamp
+          ].map((val) => `"${String(val || '').replace(/"/g, '""')}"`).join(','))
+          .join('\n');
+        downloadTextFile('receiptbox-insight.csv', header + rows, 'text/csv;charset=utf-8;');
+        showToast('Insight berhasil diekspor ke CSV.');
+      });
+    }
+
+    if (dom.exportJsonBtn && Analytics) {
+      dom.exportJsonBtn.addEventListener('click', () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          analytics: Analytics.loadAnalytics(),
+          orders: Analytics.loadOrders()
+        };
+        downloadTextFile(
+          'receiptbox-insight.json',
+          JSON.stringify(payload, null, 2),
+          'application/json;charset=utf-8;'
+        );
+        showToast('Insight berhasil diekspor ke JSON.');
+      });
+    }
+
+    if (dom.resetInsightBtn && Analytics) {
+      dom.resetInsightBtn.addEventListener('click', () => {
+        openConfirmModal(
+          'Reset Data Insight?',
+          'Seluruh catatan kunjungan, klik tombol pesan, dan riwayat pesanan demo di browser ini akan direset ke 0.',
+          () => {
+            Analytics.resetAnalytics();
+            renderInsight();
+            showToast('Data insight berhasil direset.');
+          }
+        );
+      });
+    }
+
+    if (dom.webhookForm && Analytics) {
+      dom.webhookForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const result = Analytics.setWebhookUrl(dom.webhookUrlInput.value);
+        if (!result.ok) {
+          showToast(result.message, 'error');
+          return;
+        }
+        renderInsight();
+        showToast(
+          result.url
+            ? 'URL sinkronisasi analitik berhasil disimpan.'
+            : 'URL sinkronisasi analitik dihapus.'
+        );
+      });
+    }
 
     // Detail modal events
     dom.closeDetailModalBtn.addEventListener('click', closeDetailModal);
@@ -934,7 +1307,11 @@
   // ---------- Init ----------
   function init() {
     dom.purchaseDate.value = getTodayISO();
+    syncWarrantyEndDateFromDuration();
     state.receipts = Storage.loadReceipts();
+    if (Analytics) {
+      Analytics.trackPageVisit('index.html');
+    }
     bindEvents();
     renderApp('dashboard');
   }

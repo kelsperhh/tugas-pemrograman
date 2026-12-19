@@ -6,7 +6,7 @@
   <title>ReceiptBox — Digital Receipt &amp; Warranty Organizer</title>
   <meta
     name="description"
-    content="Simpan dan kelola struk belanja digital serta pantau masa berlaku garansi barang secara rapi di ReceiptBox."
+    content="Platform SaaS untuk menyimpan struk belanja digital, memantau masa berlaku garansi barang, serta melacak insight kunjungan &amp; checkout."
   />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -18,7 +18,7 @@
     <!-- Sidebar Navigation -->
     <aside id="sidebar" class="sidebar" aria-label="Navigasi Utama ReceiptBox">
       <div class="sidebar-header">
-        <a href="#dashboard" class="brand" data-nav="all">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 3h16v18l-2.5-1.5L15 21l-3-1.5L9 21l-2.5-1.5L4 21V3z" />
@@ -59,6 +59,22 @@
             <path d="M8 12h8" />
           </svg>
           <span>Tambah Struk</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="pricing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20" />
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          </svg>
+          <span>Paket SaaS</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="insight">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="m19 9-5 5-4-4-3 3" />
+          </svg>
+          <span>Insight &amp; Analitik</span>
         </button>
 
         <div class="nav-group-label">Status Garansi</div>
@@ -136,11 +152,14 @@
           </button>
           <div>
             <h1 class="page-title">Dashboard Struk &amp; Garansi</h1>
-            <p class="page-subtitle">Kelola arsip struk belanja digital dan pantau masa garansi barang Anda.</p>
+            <p class="page-subtitle">Kelola arsip struk belanja digital, masa garansi, langganan SaaS, dan insight kunjungan.</p>
           </div>
         </div>
 
         <div class="topbar-actions">
+          <a href="#harga" class="btn btn-secondary">
+            <span>Paket SaaS</span>
+          </a>
           <button id="quickAddBtn" type="button" class="btn btn-primary">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 5v14" />
@@ -224,21 +243,37 @@
                   maxlength="100"
                   required
                 />
+                <div class="field-hint">Wajib mengandung huruf (tidak boleh angka saja).</div>
                 <div id="errItemName" class="field-error hidden"></div>
               </div>
 
-              <div class="form-group">
-                <label for="storeName">Nama Toko <span class="req">*</span></label>
-                <input
-                  id="storeName"
-                  name="storeName"
-                  type="text"
-                  class="form-control"
-                  placeholder="Contoh: Bhinneka Official Store"
-                  maxlength="80"
-                  required
-                />
-                <div id="errStoreName" class="field-error hidden"></div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="storeName">Nama Toko <span class="req">*</span></label>
+                  <input
+                    id="storeName"
+                    name="storeName"
+                    type="text"
+                    class="form-control"
+                    placeholder="Contoh: Bhinneka Official Store"
+                    maxlength="80"
+                    required
+                  />
+                  <div class="field-hint">Hanya huruf dan spasi.</div>
+                  <div id="errStoreName" class="field-error hidden"></div>
+                </div>
+
+                <div class="form-group">
+                  <label for="itemCategory">Kategori Barang <span class="req">*</span></label>
+                  <select id="itemCategory" name="itemCategory" class="form-control" required>
+                    <option value="Elektronik &amp; Gadget">Elektronik &amp; Gadget</option>
+                    <option value="Komputer &amp; Aksesoris">Komputer &amp; Aksesoris</option>
+                    <option value="Peralatan Rumah Tangga">Peralatan Rumah Tangga</option>
+                    <option value="Fashion &amp; Aksesoris">Fashion &amp; Aksesoris</option>
+                    <option value="Kesehatan &amp; Kecantikan">Kesehatan &amp; Kecantikan</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
               </div>
 
               <div class="form-row">
@@ -259,30 +294,45 @@
                   <input
                     id="itemPrice"
                     name="itemPrice"
-                    type="number"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
                     class="form-control"
                     placeholder="1500000"
-                    min="0"
-                    step="100"
+                    maxlength="12"
                     required
                   />
+                  <div class="field-hint">Hanya angka (0–9).</div>
                   <div id="errItemPrice" class="field-error hidden"></div>
                 </div>
               </div>
 
-              <div class="form-group">
-                <label for="warrantyEndDate">
-                  Tanggal Berakhir Garansi
-                  <span class="label-hint">(Opsional)</span>
-                </label>
-                <input
-                  id="warrantyEndDate"
-                  name="warrantyEndDate"
-                  type="date"
-                  class="form-control"
-                />
-                <div class="field-hint">Kosongkan jika barang tidak memiliki masa garansi.</div>
-                <div id="errWarrantyEndDate" class="field-error hidden"></div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="warrantyDuration">Durasi Garansi</label>
+                  <select id="warrantyDuration" name="warrantyDuration" class="form-control">
+                    <option value="none">Tanpa Garansi</option>
+                    <option value="3m">3 Bulan</option>
+                    <option value="6m">6 Bulan</option>
+                    <option value="1y" selected>1 Tahun</option>
+                    <option value="2y">2 Tahun</option>
+                    <option value="custom">Pilih Tanggal Manual</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="warrantyEndDate">
+                    Berakhir Garansi
+                    <span class="label-hint">(Otomatis/Manual)</span>
+                  </label>
+                  <input
+                    id="warrantyEndDate"
+                    name="warrantyEndDate"
+                    type="date"
+                    class="form-control"
+                  />
+                  <div id="errWarrantyEndDate" class="field-error hidden"></div>
+                </div>
               </div>
 
               <div class="form-group">
@@ -360,39 +410,65 @@
                 <h2 id="listHeading" class="panel-title">Daftar Struk Tersimpan</h2>
                 <p id="listSubtitle" class="panel-subtitle">Menampilkan seluruh struk belanja dan status garansi.</p>
               </div>
-              <div class="sort-wrap">
-                <label for="sortSelect" class="sr-only">Urutkan struk</label>
-                <select id="sortSelect" class="form-control form-control-sm">
-                  <option value="newest">Terbaru Dibeli</option>
-                  <option value="oldest">Terlama Dibeli</option>
-                  <option value="warranty">Garansi Terdekat</option>
-                  <option value="price-desc">Harga Tertinggi</option>
-                </select>
+              <div class="dropdown-controls">
+                <div>
+                  <label for="warrantyFilterSelect" class="sr-only">Filter status garansi</label>
+                  <select id="warrantyFilterSelect" class="form-control form-control-sm">
+                    <option value="all">Semua Garansi</option>
+                    <option value="active">Garansi Aktif</option>
+                    <option value="expiring">Segera Berakhir</option>
+                    <option value="expired">Kedaluwarsa</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="categoryFilterSelect" class="sr-only">Filter kategori barang</label>
+                  <select id="categoryFilterSelect" class="form-control form-control-sm">
+                    <option value="all">Semua Kategori</option>
+                    <option value="Elektronik &amp; Gadget">Elektronik &amp; Gadget</option>
+                    <option value="Komputer &amp; Aksesoris">Komputer &amp; Aksesoris</option>
+                    <option value="Peralatan Rumah Tangga">Peralatan Rumah Tangga</option>
+                    <option value="Fashion &amp; Aksesoris">Fashion &amp; Aksesoris</option>
+                    <option value="Kesehatan &amp; Kecantikan">Kesehatan &amp; Kecantikan</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sortSelect" class="sr-only">Urutkan struk</label>
+                  <select id="sortSelect" class="form-control form-control-sm">
+                    <option value="newest">Terbaru Dibeli</option>
+                    <option value="oldest">Terlama Dibeli</option>
+                    <option value="warranty">Garansi Terdekat</option>
+                    <option value="price-desc">Harga Tertinggi</option>
+                  </select>
+                </div>
               </div>
             </div>
 
             <!-- Search & Warranty Filter Toolbar -->
             <div class="list-toolbar">
-              <div class="search-box">
-                <span class="search-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                  </svg>
-                </span>
-                <input
-                  id="searchInput"
-                  type="search"
-                  class="form-control search-input"
-                  placeholder="Cari struk berdasarkan nama barang..."
-                  aria-label="Cari struk berdasarkan nama barang"
-                />
-                <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Hapus pencarian">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 6L6 18" />
-                    <path d="M6 6l12 12" />
-                  </svg>
-                </button>
+              <div class="search-row">
+                <div class="search-box">
+                  <span class="search-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                  </span>
+                  <input
+                    id="searchInput"
+                    type="search"
+                    class="form-control search-input"
+                    placeholder="Ketik huruf (cari nama/toko) atau angka (cari harga/tahun)..."
+                    aria-label="Cari struk berdasarkan huruf atau angka"
+                  />
+                  <button id="clearSearchBtn" type="button" class="search-clear hidden" aria-label="Hapus pencarian">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 6L6 18" />
+                      <path d="M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <span id="searchModeBadge" class="search-mode-badge">Mode: Semua</span>
               </div>
 
               <div id="warrantyFilterBar" class="filter-pills" role="group" aria-label="Filter status garansi">
@@ -415,6 +491,114 @@
             <div id="receiptList" class="receipt-list" aria-live="polite"></div>
           </section>
         </div>
+
+        <!-- SaaS Pricing Section -->
+        <section id="harga" class="panel pricing-section" aria-labelledby="pricingHeading">
+          <div class="pricing-header">
+            <div>
+              <span class="status-badge status-info">Langganan SaaS ReceiptBox &bull; Mode Demo</span>
+              <h2 id="pricingHeading" class="panel-title" style="margin-top: 8px; font-size: 1.25rem;">
+                Pilih Paket Berlangganan ReceiptBox
+              </h2>
+              <p class="panel-subtitle">
+                Setiap klik paket dan proses checkout manual di halaman pembayaran akan dicatat otomatis ke panel Insight.
+              </p>
+            </div>
+
+            <div class="billing-toggle-wrap">
+              <span>Bulanan</span>
+              <button
+                id="billingToggle"
+                class="toggle-switch"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-label="Ubah siklus tagihan ke tahunan"
+              >
+                <span class="toggle-knob"></span>
+              </button>
+              <span>Tahunan <span class="status-badge status-active">Hemat 20%</span></span>
+            </div>
+          </div>
+
+          <div id="pricingGrid" class="pricing-grid"></div>
+        </section>
+
+        <!-- Insight & Analytics Section -->
+        <section id="insight" class="panel insight-section" aria-labelledby="insightHeading">
+          <div class="panel-header list-header">
+            <div>
+              <span class="status-badge status-info">Analytics &amp; Conversion Funnel</span>
+              <h2 id="insightHeading" class="panel-title" style="margin-top: 8px; font-size: 1.2rem;">
+                Insight Kunjungan, Klik Pesan/Bayar &amp; Pembelian
+              </h2>
+              <p class="panel-subtitle">
+                Mencatat kunjungan (termasuk parameter iklan <code>?utm_source=tiktok|instagram|threads</code>), klik tombol pesan, dan pesanan checkout manual.
+              </p>
+            </div>
+            <div class="insight-actions">
+              <button id="exportCsvBtn" type="button" class="btn btn-secondary btn-sm">Ekspor CSV</button>
+              <button id="exportJsonBtn" type="button" class="btn btn-secondary btn-sm">Ekspor JSON</button>
+              <button id="resetInsightBtn" type="button" class="btn btn-danger-soft btn-sm">Reset Insight</button>
+            </div>
+          </div>
+
+          <div class="insight-kpis">
+            <div class="insight-kpi-box">
+              <span>Total Kunjungan</span>
+              <strong id="insightVisits">0</strong>
+            </div>
+            <div class="insight-kpi-box">
+              <span>Klik Pesan / Bayar</span>
+              <strong id="insightOrderClicks">0</strong>
+            </div>
+            <div class="insight-kpi-box">
+              <span>Pembelian (Demo)</span>
+              <strong id="insightPurchases">0</strong>
+            </div>
+            <div class="insight-kpi-box">
+              <span>Konversi Klik → Beli</span>
+              <strong id="insightConversionRate">0%</strong>
+            </div>
+          </div>
+
+          <div class="insight-grid">
+            <div class="insight-card">
+              <h3>Sumber Trafik Iklan</h3>
+              <p class="panel-subtitle" style="margin-bottom: 10px;">
+                Gunakan tautan seperti <code>?utm_source=tiktok</code>, <code>?utm_source=instagram</code>, atau <code>?utm_source=threads</code> saat beriklan.
+              </p>
+              <div id="trafficSourceList" class="source-list"></div>
+            </div>
+
+            <div class="insight-card">
+              <h3>Riwayat Pesanan Checkout (Mode Demo)</h3>
+              <p class="panel-subtitle" style="margin-bottom: 10px;">
+                Pesanan baru berstatus jujur <strong>Menunggu Konfirmasi Pembayaran</strong>.
+              </p>
+              <div id="ordersHistoryList" class="orders-history-list"></div>
+            </div>
+          </div>
+
+          <div class="webhook-box">
+            <div>
+              <strong>Sinkronisasi Analitik Terpusat (Opsional)</strong>
+              <p class="panel-subtitle">
+                Karena <code>localStorage</code> tersimpan di browser masing-masing pengunjung, tempel URL endpoint (mis. Google Apps Script / Cloudflare Worker) jika ingin mengirim event kunjungan, klik, dan pembelian dari seluruh pengunjung ke satu sheet/database.
+              </p>
+            </div>
+            <form id="webhookForm" class="webhook-form">
+              <input
+                id="webhookUrlInput"
+                type="url"
+                class="form-control form-control-sm"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                aria-label="URL Webhook Analitik Opsional"
+              />
+              <button type="submit" class="btn btn-primary btn-sm">Simpan URL</button>
+            </form>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -445,6 +629,10 @@
             <div class="detail-row">
               <dt>Nama Toko</dt>
               <dd id="detailStoreName">-</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Kategori</dt>
+              <dd id="detailCategory">-</dd>
             </div>
             <div class="detail-row">
               <dt>Tanggal Pembelian</dt>
@@ -524,6 +712,8 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
+  <script src="js/plans.js"></script>
+  <script src="js/analytics.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/app.js"></script>
 </body>

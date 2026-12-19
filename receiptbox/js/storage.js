@@ -45,6 +45,15 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
+  const RECEIPT_CATEGORIES = [
+    'Elektronik & Gadget',
+    'Komputer & Aksesoris',
+    'Peralatan Rumah Tangga',
+    'Fashion & Aksesoris',
+    'Kesehatan & Kecantikan',
+    'Lainnya'
+  ];
+
   function getDefaultReceipts() {
     const purchase1 = getOffsetISO(-120);
     const purchase2 = getOffsetISO(-350);
@@ -56,8 +65,10 @@
         id: 'rcpt-demo-1',
         itemName: 'Laptop Asus ZenBook 14 OLED',
         storeName: 'Bhinneka Official Store',
+        category: 'Komputer & Aksesoris',
         purchaseDate: purchase1,
         price: 14999000,
+        warrantyDuration: '1y',
         warrantyEndDate: getOffsetISO(245),
         notes: 'Garansi resmi Asus Indonesia 2 tahun. Serial: SN-ZB14-8821A.',
         imageData: createSampleReceiptSvgDataUrl(
@@ -74,8 +85,10 @@
         id: 'rcpt-demo-2',
         itemName: 'Monitor LG UltraGear 27"',
         storeName: 'EnterKomputer Jakarta',
+        category: 'Komputer & Aksesoris',
         purchaseDate: purchase2,
         price: 4250000,
+        warrantyDuration: '1y',
         warrantyEndDate: getOffsetISO(15),
         notes: 'Klaim garansi panel wajib menyertakan dus dan struk asli.',
         imageData: createSampleReceiptSvgDataUrl(
@@ -92,8 +105,10 @@
         id: 'rcpt-demo-3',
         itemName: 'Headphone Sony WH-1000XM5',
         storeName: 'Sony Center Grand Indonesia',
+        category: 'Elektronik & Gadget',
         purchaseDate: purchase3,
         price: 5490000,
+        warrantyDuration: '1y',
         warrantyEndDate: getOffsetISO(5),
         notes: 'Sudah registrasi garansi online MySony.',
         imageData: '',
@@ -103,9 +118,11 @@
       {
         id: 'rcpt-demo-4',
         itemName: 'Mechanical Keyboard Keychron K2',
-        storeName: 'Tokopedia — MechanicalKey ID',
+        storeName: 'Tokopedia MechanicalKey ID',
+        category: 'Komputer & Aksesoris',
         purchaseDate: purchase4,
         price: 1350000,
+        warrantyDuration: '1y',
         warrantyEndDate: getOffsetISO(-20),
         notes: 'Garansi toko 1 tahun (switch Gateron Brown).',
         imageData: '',
@@ -117,12 +134,17 @@
 
   function sanitizeReceipt(raw) {
     if (!raw || typeof raw !== 'object') return null;
+    const category = RECEIPT_CATEGORIES.includes(raw.category)
+      ? raw.category
+      : 'Lainnya';
     return {
       id: String(raw.id || 'rcpt-' + Date.now()),
       itemName: String(raw.itemName || '').trim(),
       storeName: String(raw.storeName || '').trim(),
+      category,
       purchaseDate: String(raw.purchaseDate || ''),
       price: Math.max(0, Number(raw.price) || 0),
+      warrantyDuration: String(raw.warrantyDuration || 'custom'),
       warrantyEndDate: raw.warrantyEndDate ? String(raw.warrantyEndDate) : '',
       notes: String(raw.notes || '').trim(),
       imageData: typeof raw.imageData === 'string' ? raw.imageData : '',
@@ -226,6 +248,7 @@
     STORAGE_SEEDED_KEY,
     MAX_IMAGE_SIZE_BYTES,
     ESTIMATED_LOCALSTORAGE_LIMIT_BYTES,
+    RECEIPT_CATEGORIES,
     loadReceipts,
     saveReceipts,
     addReceipt,
