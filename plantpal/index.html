@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantPal — Sahabat Merawat Tanaman</title>
+  <meta
+    name="description"
+    content="PlantPal membantu Anda mencatat tanaman, mengatur jadwal penyiraman otomatis, dan mempelajari tips perawatan tanaman untuk pemula."
+  />
+
+  <!-- Font bersih dan mudah dibaca (dengan fallback sistem jika offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop untuk sidebar mobile -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigasi Utama -->
+    <aside id="sidebar" class="sidebar" aria-label="Menu Utama">
+      <div class="sidebar-header">
+        <a href="#beranda" class="brand" data-nav="beranda">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="36" height="36" rx="12" fill="#52734D" />
+              <path
+                d="M18 28V16M18 19C18 14 22.5 10 27 10C27 15 23.5 19 18 19ZM18 22C18 17.5 14 13.5 9 13.5C9 18.5 12.8 22 18 22Z"
+                stroke="#FBF8F1"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>PlantPal</strong>
+            <small>Pengelola Tanaman</small>
+          </span>
+        </a>
+        <button
+          id="close-sidebar-btn"
+          class="icon-btn mobile-only"
+          type="button"
+          aria-label="Tutup menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-cta">
+        <button id="sidebar-add-btn" class="btn btn-primary btn-full" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+          </svg>
+          <span>Tambah Tanaman</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navigasi Halaman">
+        <button class="nav-link active" type="button" data-page="beranda">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round" />
+          </svg>
+          <span>Beranda</span>
+        </button>
+
+        <button class="nav-link" type="button" data-page="tanaman">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 21v-9m0 0c0-4.5 3.5-7.5 8-7.5 0 4.5-3.2 7.5-8 7.5zm0 3c0-4-3-7-7.5-7 0 4.2 3 7 7.5 7z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Tanaman Saya</span>
+          <span id="nav-count-plants" class="nav-pill">0</span>
+        </button>
+
+        <button class="nav-link" type="button" data-page="jadwal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3.5C12 3.5 6 10.4 6 14.5a6 6 0 0 0 12 0c0-4.1-6-11-6-11z" stroke-linejoin="round" />
+          </svg>
+          <span>Jadwal Penyiraman</span>
+          <span id="nav-count-due" class="nav-pill nav-pill-alert" hidden>0</span>
+        </button>
+
+        <button class="nav-link" type="button" data-page="tips">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Tips Perawatan</span>
+        </button>
+
+        <button class="nav-link" type="button" data-page="paket">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l2.9 5.9L21 9l-4.5 4.4 1.1 6.4L12 16.8l-5.6 3 1.1-6.4L3 9l6.1-1.1L12 2z" stroke-linejoin="round" />
+          </svg>
+          <span>Paket &amp; Pro</span>
+        </button>
+      </nav>
+
+      <!-- Kartu Ringkasan Kecil di Sidebar -->
+      <div class="sidebar-widget">
+        <div class="widget-badge">Status Hari Ini</div>
+        <p id="sidebar-status-text" class="widget-text">
+          Memuat kondisi tanaman...
+        </p>
+        <button id="sidebar-go-schedule" class="btn btn-soft btn-sm btn-full" type="button">
+          Lihat Jadwal
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <div class="main-wrapper">
+      <!-- Header Atas -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="open-sidebar-btn"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Buka menu navigasi"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Beranda</h1>
+            <p id="today-date-label" class="page-subtitle">Hari ini</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="topbar-add-btn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            </svg>
+            <span class="hide-xs">Tambah Tanaman</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- ========================================================= -->
+        <!-- HALAMAN A: BERANDA (DASHBOARD)                            -->
+        <!-- ========================================================= -->
+        <section id="page-beranda" class="page-section active" aria-labelledby="page-title">
+          <!-- Kartu Sambutan Ramah -->
+          <div class="welcome-card">
+            <div class="welcome-body">
+              <span class="welcome-chip" id="welcome-time-chip">Selamat Datang di PlantPal</span>
+              <h2 id="welcome-heading">Halo, Sahabat Tanaman!</h2>
+              <p id="welcome-message">
+                Mari cek kondisi tanaman kesayangan Anda hari ini agar tetap segar dan tumbuh sehat.
+              </p>
+              <div class="welcome-actions">
+                <button id="welcome-check-schedule-btn" class="btn btn-primary" type="button">
+                  Cek Jadwal Penyiraman
+                </button>
+                <button id="welcome-add-plant-btn" class="btn btn-outline" type="button">
+                  + Catat Tanaman Baru
+                </button>
+                <button id="welcome-pro-btn" class="btn btn-soft" type="button" data-goto="paket">
+                  Lihat Paket Pro
+                </button>
+              </div>
+            </div>
+            <div class="welcome-illustration" aria-hidden="true">
+              <svg viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="115" cy="88" r="72" fill="#E8F0E5" />
+                <circle cx="164" cy="46" r="18" fill="#F4EFE6" />
+                <!-- Pot -->
+                <path d="M76 116H144L135 162C134.3 165.4 131.3 168 127.8 168H92.2C88.7 168 85.7 165.4 85 162L76 116Z" fill="#C9A27E" />
+                <rect x="70" y="106" width="80" height="14" rx="7" fill="#D8B696" />
+                <!-- Batang & Daun -->
+                <path d="M110 106V52" stroke="#52734D" stroke-width="5" stroke-linecap="round" />
+                <path d="M110 88C110 66 132 48 156 48C156 72 136 90 110 88Z" fill="#7D9B76" />
+                <path d="M110 80C110 58 88 42 64 42C64 66 84 82 110 80Z" fill="#6B8E67" />
+                <path d="M110 60C110 40 123 24 140 20C143 38 130 56 110 60Z" fill="#9BB995" />
+                <!-- Tetes air -->
+                <path d="M174 78C174 78 166 87.5 166 93a8 8 0 0 0 16 0c0-5.5-8-15-8-15z" fill="#6EA8B8" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Kartu Statistik Ringkas -->
+          <div class="stats-grid" aria-label="Ringkasan Data Tanaman">
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-sage">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 21v-9m0 0c0-4.5 3.5-7.5 8-7.5 0 4.5-3.2 7.5-8 7.5zm0 3c0-4-3-7-7.5-7 0 4.2 3 7 7.5 7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Tanaman</span>
+                <strong id="stat-total-plants" class="stat-value">0</strong>
+                <span class="stat-hint">Tanaman tercatat</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3.5C12 3.5 6 10.4 6 14.5a6 6 0 0 0 12 0c0-4.1-6-11-6-11z" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Perlu Disiram Hari Ini</span>
+                <strong id="stat-due-today" class="stat-value">0</strong>
+                <span class="stat-hint">Jadwal jatuh hari ini</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-coral">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 8v5m0 3h.01" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Terlambat Disiram</span>
+                <strong id="stat-overdue" class="stat-value">0</strong>
+                <span class="stat-hint">Butuh perhatian segera</span>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-mint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="3" />
+                  <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Jadwal Berikutnya</span>
+                <strong id="stat-next-date" class="stat-value stat-value-sm">—</strong>
+                <span id="stat-next-plant" class="stat-hint">Belum ada jadwal</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Dua Kolom Daftar Beranda -->
+          <div class="dashboard-grid">
+            <!-- Perlu Disiram Hari Ini & Terlambat -->
+            <section class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Perlu Disiram Hari Ini</h3>
+                  <p>Tanaman dengan jadwal hari ini atau yang terlewat</p>
+                </div>
+                <button class="text-link-btn" type="button" data-goto="jadwal">
+                  Semua Jadwal →
+                </button>
+              </div>
+              <div id="dashboard-due-list" class="stack-list"></div>
+            </section>
+
+            <!-- Jadwal Penyiraman Berikutnya -->
+            <section class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Jadwal Penyiraman Berikutnya</h3>
+                  <p>Persiapan penyiraman untuk beberapa hari ke depan</p>
+                </div>
+                <button class="text-link-btn" type="button" data-goto="tanaman">
+                  Lihat Tanaman →
+                </button>
+              </div>
+              <div id="dashboard-upcoming-list" class="stack-list"></div>
+            </section>
+          </div>
+
+          <!-- Sorotan Tips Singkat di Beranda -->
+          <section class="panel-card tips-highlight-card">
+            <div class="panel-header">
+              <div>
+                <h3>Tips Cepat Hari Ini</h3>
+                <p>Panduan ringan agar tanaman tetap segar</p>
+              </div>
+              <button class="text-link-btn" type="button" data-goto="tips">
+                Baca Semua Tips →
+              </button>
+            </div>
+            <div id="dashboard-tip-preview" class="tip-banner"></div>
+          </section>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN B: TANAMAN SAYA                                   -->
+        <!-- ========================================================= -->
+        <section id="page-tanaman" class="page-section" aria-labelledby="page-title">
+          <div class="toolbar-card">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+              </svg>
+              <input
+                id="plant-search-input"
+                type="search"
+                data-input-mode="alpha"
+                placeholder="Cari nama tanaman (hanya huruf)..."
+                aria-label="Cari nama tanaman (hanya huruf)"
+              />
+            </div>
+
+            <div class="toolbar-filters">
+              <select id="plant-type-filter" class="select-input" aria-label="Filter jenis tanaman">
+                <option value="semua">Semua Jenis</option>
+                <option value="Tanaman Hias Daun">Tanaman Hias Daun</option>
+                <option value="Sukulen & Kaktus">Sukulen &amp; Kaktus</option>
+                <option value="Tanaman Berbunga">Tanaman Berbunga</option>
+                <option value="Tanaman Herbal">Tanaman Herbal</option>
+                <option value="Tanaman Gantung">Tanaman Gantung</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+
+              <select id="plant-status-filter" class="select-input" aria-label="Filter status penyiraman">
+                <option value="semua">Semua Status</option>
+                <option value="terlambat">Terlambat Disiram</option>
+                <option value="hari-ini">Perlu Disiram Hari Ini</option>
+                <option value="mendatang">Jadwal Mendatang</option>
+              </select>
+
+              <select id="plant-sort-filter" class="select-input" aria-label="Urutkan tanaman">
+                <option value="jadwal">Urutkan: Jadwal Terdekat</option>
+                <option value="nama-asc">Urutkan: Nama A–Z</option>
+                <option value="nama-desc">Urutkan: Nama Z–A</option>
+                <option value="terbaru">Urutkan: Terbaru</option>
+              </select>
+
+              <button id="my-plants-add-btn" class="btn btn-primary" type="button">
+                + Tambah Tanaman
+              </button>
+            </div>
+          </div>
+
+          <div id="plants-grid" class="plants-grid"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN C: JADWAL PENYIRAMAN                              -->
+        <!-- ========================================================= -->
+        <section id="page-jadwal" class="page-section" aria-labelledby="page-title">
+          <div class="schedule-summary-bar schedule-summary-split">
+            <div class="filter-tabs" role="tablist" aria-label="Filter status jadwal">
+              <button class="filter-tab active" type="button" data-schedule-filter="semua">
+                Semua <span id="tab-count-all" class="tab-badge">0</span>
+              </button>
+              <button class="filter-tab" type="button" data-schedule-filter="terlambat">
+                Terlambat Disiram <span id="tab-count-overdue" class="tab-badge tab-badge-coral">0</span>
+              </button>
+              <button class="filter-tab" type="button" data-schedule-filter="hari-ini">
+                Perlu Disiram Hari Ini <span id="tab-count-today" class="tab-badge tab-badge-amber">0</span>
+              </button>
+              <button class="filter-tab" type="button" data-schedule-filter="mendatang">
+                Jadwal Mendatang <span id="tab-count-upcoming" class="tab-badge tab-badge-sage">0</span>
+              </button>
+            </div>
+
+            <select id="schedule-type-filter" class="select-input" aria-label="Filter jenis tanaman di jadwal">
+              <option value="semua">Semua Jenis Tanaman</option>
+              <option value="Tanaman Hias Daun">Tanaman Hias Daun</option>
+              <option value="Sukulen & Kaktus">Sukulen &amp; Kaktus</option>
+              <option value="Tanaman Berbunga">Tanaman Berbunga</option>
+              <option value="Tanaman Herbal">Tanaman Herbal</option>
+              <option value="Tanaman Gantung">Tanaman Gantung</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div id="schedule-list" class="schedule-list"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN D: TIPS PERAWATAN TANAMAN                         -->
+        <!-- ========================================================= -->
+        <section id="page-tips" class="page-section" aria-labelledby="page-title">
+          <div class="toolbar-card">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+              </svg>
+              <input
+                id="tips-search-input"
+                type="search"
+                data-input-mode="alpha"
+                placeholder="Cari tips (hanya huruf, misal: penyiraman, matahari)..."
+                aria-label="Cari tips perawatan tanaman (hanya huruf)"
+              />
+            </div>
+
+            <div class="toolbar-filters">
+              <select id="tips-category-select" class="select-input" aria-label="Pilih kategori tips">
+                <option value="semua">Semua Kategori</option>
+                <option value="Penyiraman">Penyiraman</option>
+                <option value="Sinar Matahari">Sinar Matahari</option>
+                <option value="Tanah">Tanah</option>
+                <option value="Perawatan Dasar">Perawatan Dasar</option>
+              </select>
+
+              <div class="filter-tabs" role="tablist" aria-label="Kategori tips">
+                <button class="filter-tab active" type="button" data-tip-category="semua">Semua</button>
+                <button class="filter-tab" type="button" data-tip-category="Penyiraman">Penyiraman</button>
+                <button class="filter-tab" type="button" data-tip-category="Sinar Matahari">Sinar Matahari</button>
+                <button class="filter-tab" type="button" data-tip-category="Tanah">Tanah</button>
+                <button class="filter-tab" type="button" data-tip-category="Perawatan Dasar">Perawatan Dasar</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tips-grid" class="tips-grid"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN E: PAKET SAAS & ANALITIK                          -->
+        <!-- ========================================================= -->
+        <section id="page-paket" class="page-section" aria-labelledby="page-title">
+          <div class="demo-notice-banner" role="note">
+            <span class="demo-badge">Mode Demo</span>
+            <p>
+              <strong>Mode demo, bukan pembayaran sungguhan.</strong> Semua transaksi, nomor rekening
+              <code>[REKENING]</code>, dan kode <code>[QRIS]</code> pada halaman ini adalah simulasi
+              pembayaran manual tanpa penagihan nyata.
+            </p>
+          </div>
+
+          <div class="pricing-header">
+            <h2>Pilih Paket PlantPal</h2>
+            <p>
+              Layanan digital (SaaS) untuk membantu Anda merawat tanaman lebih teratur dengan
+              pengingat cerdas dan panduan perawatan digital.
+            </p>
+          </div>
+
+          <div class="pricing-grid">
+            <article class="pricing-card">
+              <div class="pricing-top">
+                <span class="pricing-tag">Pemula</span>
+                <h3>PlantPal Gratis</h3>
+                <div class="pricing-price">
+                  <strong>Rp 0</strong>
+                  <span>/ selamanya</span>
+                </div>
+                <p class="pricing-desc">Cocok untuk mulai mencatat tanaman hias di rumah.</p>
+              </div>
+              <ul class="pricing-features">
+                <li>Catatan hingga 5 tanaman</li>
+                <li>Jadwal penyiraman otomatis</li>
+                <li>Tips perawatan dasar</li>
+              </ul>
+              <button class="btn btn-outline btn-full" type="button" data-goto="tanaman">
+                Mulai Pakai Gratis
+              </button>
+            </article>
+
+            <article class="pricing-card pricing-card-featured">
+              <div class="pricing-top">
+                <span class="pricing-tag pricing-tag-pro">Paling Populer</span>
+                <h3>PlantPal Pro Bulanan</h3>
+                <div class="pricing-price">
+                  <strong>Rp 29.000</strong>
+                  <span>/ bulan</span>
+                </div>
+                <p class="pricing-desc">Untuk pecinta tanaman yang ingin kontrol penuh tanpa batas.</p>
+              </div>
+              <ul class="pricing-features">
+                <li>Tanaman tak terbatas</li>
+                <li>Pengingat jadwal &amp; pencahayaan</li>
+                <li>Akses penuh panduan &amp; ekspor data</li>
+              </ul>
+              <button
+                class="btn btn-primary btn-full"
+                type="button"
+                data-action="select-plan"
+                data-plan="pro-bulanan"
+              >
+                Pilih Paket Pro Bulanan
+              </button>
+            </article>
+
+            <article class="pricing-card">
+              <div class="pricing-top">
+                <span class="pricing-tag">Hemat 28%</span>
+                <h3>PlantPal Pro Tahunan</h3>
+                <div class="pricing-price">
+                  <strong>Rp 249.000</strong>
+                  <span>/ tahun</span>
+                </div>
+                <p class="pricing-desc">Akses setahun penuh + e-book digital perawatan tanaman.</p>
+              </div>
+              <ul class="pricing-features">
+                <li>Semua fitur PlantPal Pro</li>
+                <li>Bonus E-Book PDF Perawatan Tanaman</li>
+                <li>Prioritas pembaruan fitur baru</li>
+              </ul>
+              <button
+                class="btn btn-primary btn-full"
+                type="button"
+                data-action="select-plan"
+                data-plan="pro-tahunan"
+              >
+                Pilih Paket Pro Tahunan
+              </button>
+            </article>
+          </div>
+
+          <!-- Panel Insight & Analitik -->
+          <section class="panel-card analytics-panel" aria-label="Insight dan Analitik Kunjungan">
+            <div class="panel-header">
+              <div>
+                <h3>Insight &amp; Analitik Kunjungan</h3>
+                <p>Pencatatan otomatis kunjungan halaman, klik tombol pesan/bayar, dan pesanan masuk</p>
+              </div>
+              <button id="reset-analytics-btn" class="btn btn-outline btn-sm" type="button">
+                Reset Analitik
+              </button>
+            </div>
+
+            <div class="analytics-stats-grid">
+              <div class="analytics-stat-box">
+                <span class="stat-label">Total Kunjungan</span>
+                <strong id="analytics-visits" class="stat-value">0</strong>
+                <span id="analytics-source-hint" class="stat-hint">Sumber: langsung</span>
+              </div>
+              <div class="analytics-stat-box">
+                <span class="stat-label">Klik Tombol Pesan/Bayar</span>
+                <strong id="analytics-cta-clicks" class="stat-value">0</strong>
+                <span class="stat-hint">Interaksi tombol paket</span>
+              </div>
+              <div class="analytics-stat-box">
+                <span class="stat-label">Checkout Dibuka</span>
+                <strong id="analytics-checkout-starts" class="stat-value">0</strong>
+                <span class="stat-hint">Formulir pesanan dibuka</span>
+              </div>
+              <div class="analytics-stat-box">
+                <span class="stat-label">Pesanan Masuk</span>
+                <strong id="analytics-purchases" class="stat-value">0</strong>
+                <span class="stat-hint">Menunggu konfirmasi bayar</span>
+              </div>
+            </div>
+
+            <div class="analytics-orders-wrap">
+              <h4>Riwayat Pesanan Terbaru (Mode Demo)</h4>
+              <div id="analytics-orders-list" class="analytics-orders-list"></div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Navigasi Bawah Khusus HP -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Cepat HP">
+    <button class="mobile-nav-btn active" type="button" data-page="beranda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round" />
+      </svg>
+      <span>Beranda</span>
+    </button>
+    <button class="mobile-nav-btn" type="button" data-page="tanaman">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 21v-9m0 0c0-4.5 3.5-7.5 8-7.5 0 4.5-3.2 7.5-8 7.5zm0 3c0-4-3-7-7.5-7 0 4.2 3 7 7.5 7z" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>Tanaman</span>
+    </button>
+    <button class="mobile-nav-btn" type="button" data-page="jadwal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 3.5C12 3.5 6 10.4 6 14.5a6 6 0 0 0 12 0c0-4.1-6-11-6-11z" stroke-linejoin="round" />
+      </svg>
+      <span>Jadwal</span>
+      <span id="mobile-due-dot" class="mobile-dot" hidden></span>
+    </button>
+    <button class="mobile-nav-btn" type="button" data-page="tips">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3z" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>Tips</span>
+    </button>
+    <button class="mobile-nav-btn" type="button" data-page="paket">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2l2.9 5.9L21 9l-4.5 4.4 1.1 6.4L12 16.8l-5.6 3 1.1-6.4L3 9l6.1-1.1L12 2z" stroke-linejoin="round" />
+      </svg>
+      <span>Paket</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- MODAL TAMBAH / EDIT TANAMAN                               -->
+  <!-- ========================================================= -->
+  <div id="plant-form-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="plant-form-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="plant-form-title">Tambah Tanaman Baru</h2>
+          <p id="plant-form-subtitle">Lengkapi informasi tanaman agar jadwal penyiraman terhitung otomatis.</p>
+        </div>
+        <button id="close-form-modal" class="icon-btn" type="button" aria-label="Tutup formulir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="plant-form" novalidate>
+        <input type="hidden" id="plant-id-input" />
+
+        <div class="form-grid">
+          <div class="form-group form-group-full">
+            <label for="plant-name-input">Nama Tanaman <span class="required">*</span></label>
+            <input
+              id="plant-name-input"
+              type="text"
+              data-input-mode="alpha"
+              maxlength="60"
+              placeholder="Contoh: Monstera Deliciosa"
+              required
+            />
+            <small class="field-hint">Hanya huruf dan spasi yang diperbolehkan.</small>
+            <span id="error-name" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="plant-type-input">Jenis Tanaman <span class="required">*</span></label>
+            <select id="plant-type-input" required>
+              <option value="">Pilih jenis tanaman...</option>
+              <option value="Tanaman Hias Daun">Tanaman Hias Daun</option>
+              <option value="Sukulen & Kaktus">Sukulen &amp; Kaktus</option>
+              <option value="Tanaman Berbunga">Tanaman Berbunga</option>
+              <option value="Tanaman Herbal">Tanaman Herbal</option>
+              <option value="Tanaman Gantung">Tanaman Gantung</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <span id="error-type" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="plant-frequency-input">Frekuensi Penyiraman (hari) <span class="required">*</span></label>
+            <input
+              id="plant-frequency-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              data-input-mode="numeric"
+              maxlength="2"
+              placeholder="Contoh: 3"
+              required
+            />
+            <small class="field-hint">Hanya angka (1–90 hari).</small>
+            <span id="error-frequency" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="plant-location-input">Lokasi / Pencahayaan <span class="optional-tag">(Opsional)</span></label>
+            <select id="plant-location-input">
+              <option value="">Pilih lokasi tanaman...</option>
+              <option value="Dalam Ruangan (Cahaya Rendah)">Dalam Ruangan (Cahaya Rendah)</option>
+              <option value="Dekat Jendela (Cahaya Tidak Langsung)">Dekat Jendela (Cahaya Tidak Langsung)</option>
+              <option value="Balkon / Teras (Teduh)">Balkon / Teras (Teduh)</option>
+              <option value="Luar Ruangan (Sinar Penuh)">Luar Ruangan (Sinar Penuh)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="plant-added-input">Tanggal Ditambahkan <span class="required">*</span></label>
+            <input id="plant-added-input" type="date" required />
+            <span id="error-added" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="plant-watered-input">Tanggal Terakhir Disiram <span class="required">*</span></label>
+            <input id="plant-watered-input" type="date" required />
+            <span id="error-watered" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="plant-photo-input">Foto Tanaman <span class="optional-tag">(Opsional)</span></label>
+            <div class="photo-upload-box">
+              <div id="photo-preview-wrap" class="photo-preview-wrap">
+                <img id="photo-preview-img" src="" alt="Pratinjau foto tanaman" hidden />
+                <div id="photo-preview-placeholder" class="photo-preview-placeholder">
+                  <span>Belum ada foto dipilih (akan memakai ilustrasi tanaman)</span>
+                </div>
+              </div>
+              <div class="photo-upload-actions">
+                <label class="btn btn-soft btn-sm file-btn" for="plant-photo-input">
+                  Pilih Foto
+                </label>
+                <input
+                  id="plant-photo-input"
+                  type="file"
+                  accept="image/png, image/jpeg, image/webp, image/gif"
+                  hidden
+                />
+                <button id="remove-photo-btn" class="btn btn-ghost btn-sm" type="button" hidden>
+                  Hapus Foto
+                </button>
+              </div>
+            </div>
+            <span id="error-photo" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="plant-notes-input">Catatan Perawatan <span class="optional-tag">(Opsional)</span></label>
+            <textarea
+              id="plant-notes-input"
+              rows="2"
+              maxlength="240"
+              placeholder="Contoh: Letakkan di dekat jendela dengan cahaya tidak langsung."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancel-form-btn" class="btn btn-outline" type="button">Batal</button>
+          <button id="submit-form-btn" class="btn btn-primary" type="submit">Simpan Tanaman</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL DETAIL TANAMAN                                      -->
+  <!-- ========================================================= -->
+  <div id="plant-detail-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detail-plant-name" hidden>
+    <div class="modal-card modal-card-detail">
+      <div class="modal-header">
+        <div>
+          <span id="detail-status-badge" class="status-badge">Status</span>
+          <h2 id="detail-plant-name">Nama Tanaman</h2>
+          <p id="detail-plant-type">Jenis Tanaman</p>
+        </div>
+        <button id="close-detail-modal" class="icon-btn" type="button" aria-label="Tutup detail">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="detail-body">
+        <div id="detail-media" class="detail-media"></div>
+
+        <div class="detail-info-grid">
+          <div class="detail-info-item">
+            <span class="detail-label">Tanggal Ditambahkan</span>
+            <strong id="detail-added-date">—</strong>
+          </div>
+          <div class="detail-info-item">
+            <span class="detail-label">Frekuensi Penyiraman</span>
+            <strong id="detail-frequency">—</strong>
+          </div>
+          <div class="detail-info-item">
+            <span class="detail-label">Terakhir Disiram</span>
+            <strong id="detail-last-watered">—</strong>
+          </div>
+          <div class="detail-info-item">
+            <span class="detail-label">Jadwal Berikutnya</span>
+            <strong id="detail-next-water">—</strong>
+          </div>
+          <div class="detail-info-item detail-info-item-full">
+            <span class="detail-label">Lokasi / Pencahayaan</span>
+            <strong id="detail-location">—</strong>
+          </div>
+        </div>
+
+        <div class="detail-notes-box">
+          <span class="detail-label">Catatan Perawatan</span>
+          <p id="detail-notes">—</p>
+        </div>
+      </div>
+
+      <div class="modal-footer modal-footer-split">
+        <div class="detail-secondary-actions">
+          <button id="detail-edit-btn" class="btn btn-outline btn-sm" type="button">Edit</button>
+          <button id="detail-delete-btn" class="btn btn-danger-soft btn-sm" type="button">Hapus</button>
+        </div>
+        <button id="detail-water-btn" class="btn btn-primary" type="button">
+          Sudah Disiram
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL KONFIRMASI HAPUS                                    -->
+  <!-- ========================================================= -->
+  <div id="delete-confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title" hidden>
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="delete-confirm-title">Hapus Tanaman?</h2>
+        </div>
+        <button id="close-delete-modal" class="icon-btn" type="button" aria-label="Tutup konfirmasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <p id="delete-confirm-message" class="confirm-text">
+        Apakah Anda yakin ingin menghapus tanaman ini? Data yang dihapus tidak dapat dikembalikan.
+      </p>
+      <div class="modal-footer">
+        <button id="cancel-delete-btn" class="btn btn-outline" type="button">Batal</button>
+        <button id="confirm-delete-btn" class="btn btn-danger" type="button">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL CHECKOUT MANUAL (OPSI 2 - MODE DEMO)                -->
+  <!-- ========================================================= -->
+  <div id="checkout-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="demo-badge">Mode Demo — Bukan Pembayaran Sungguhan</span>
+          <h2 id="checkout-modal-title">Checkout Paket PlantPal</h2>
+          <p id="checkout-modal-subtitle">Lengkapi data pesanan untuk mendapatkan instruksi pembayaran manual.</p>
+        </div>
+        <button id="close-checkout-modal" class="icon-btn" type="button" aria-label="Tutup checkout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Langkah 1: Ringkasan & Data Pembeli -->
+      <form id="checkout-form" novalidate>
+        <div class="checkout-summary-box">
+          <div class="checkout-summary-row">
+            <span>Paket Dipilih</span>
+            <strong id="checkout-summary-plan">—</strong>
+          </div>
+          <div class="checkout-summary-row">
+            <span>Total Tagihan</span>
+            <strong id="checkout-summary-price">Rp 0</strong>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group form-group-full">
+            <label for="checkout-plan-select">Pilih Paket <span class="required">*</span></label>
+            <select id="checkout-plan-select" required>
+              <option value="pro-bulanan">PlantPal Pro Bulanan — Rp 29.000 / bulan</option>
+              <option value="pro-tahunan">PlantPal Pro Tahunan — Rp 249.000 / tahun</option>
+              <option value="ebook-panduan">E-Book Panduan Tanaman Pemula — Rp 15.000</option>
+            </select>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="checkout-name-input">Nama Lengkap <span class="required">*</span></label>
+            <input
+              id="checkout-name-input"
+              type="text"
+              data-input-mode="alpha"
+              maxlength="60"
+              placeholder="Contoh: Budi Santoso"
+              required
+            />
+            <small class="field-hint">Hanya huruf dan spasi.</small>
+            <span id="error-checkout-name" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="checkout-phone-input">Nomor WhatsApp <span class="required">*</span></label>
+            <input
+              id="checkout-phone-input"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              data-input-mode="numeric"
+              maxlength="15"
+              placeholder="Contoh: 081234567890"
+              required
+            />
+            <small class="field-hint">Hanya angka (0–9).</small>
+            <span id="error-checkout-phone" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="checkout-email-input">Email <span class="required">*</span></label>
+            <input
+              id="checkout-email-input"
+              type="email"
+              placeholder="Contoh: budi@email.com"
+              required
+            />
+            <span id="error-checkout-email" class="field-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="checkout-method-select">Metode Pembayaran <span class="required">*</span></label>
+            <select id="checkout-method-select" required>
+              <option value="transfer">Transfer Bank ([REKENING])</option>
+              <option value="qris">QRIS ([QRIS])</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancel-checkout-btn" class="btn btn-outline" type="button">Batal</button>
+          <button id="proceed-payment-btn" class="btn btn-primary" type="submit">
+            Lanjut ke Instruksi Pembayaran
+          </button>
+        </div>
+      </form>
+
+      <!-- Langkah 2: Instruksi Pembayaran & Konfirmasi Bukti Bayar -->
+      <div id="checkout-instruction-step" hidden>
+        <div class="payment-instruction-card">
+          <div class="checkout-summary-row">
+            <span>Kode Pesanan</span>
+            <strong id="instr-order-id">PP-DEMO-0000</strong>
+          </div>
+          <div class="checkout-summary-row">
+            <span>Paket</span>
+            <strong id="instr-plan-name">—</strong>
+          </div>
+          <div class="checkout-summary-row">
+            <span>Total Pembayaran</span>
+            <strong id="instr-amount">Rp 0</strong>
+          </div>
+        </div>
+
+        <div id="instr-transfer-box" class="payment-placeholder-box">
+          <strong>Instruksi Transfer Bank (Placeholder Demo)</strong>
+          <p>Silakan transfer sesuai total tagihan ke rekening resmi tim:</p>
+          <div class="placeholder-code">[REKENING]</div>
+          <small>Catatan: Placeholder demo, jangan melakukan transfer sungguhan.</small>
+        </div>
+
+        <div id="instr-qris-box" class="payment-placeholder-box" hidden>
+          <strong>Instruksi Pembayaran QRIS (Placeholder Demo)</strong>
+          <p>Scan kode QRIS resmi tim di bawah ini:</p>
+          <div class="placeholder-qris">[QRIS]</div>
+          <small>Catatan: Placeholder demo, bukan kode QRIS aktif.</small>
+        </div>
+
+        <form id="payment-confirm-form" class="confirm-proof-form" novalidate>
+          <h4>Konfirmasi Bukti Pembayaran</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="confirm-sender-input">Nama Pengirim <span class="required">*</span></label>
+              <input
+                id="confirm-sender-input"
+                type="text"
+                data-input-mode="alpha"
+                maxlength="60"
+                placeholder="Nama pemilik rekening/akun"
+                required
+              />
+              <small class="field-hint">Hanya huruf dan spasi.</small>
+              <span id="error-confirm-sender" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group">
+              <label for="confirm-amount-input">Nominal Transfer (Rp) <span class="required">*</span></label>
+              <input
+                id="confirm-amount-input"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                data-input-mode="numeric"
+                maxlength="10"
+                placeholder="Contoh: 29000"
+                required
+              />
+              <small class="field-hint">Hanya angka.</small>
+              <span id="error-confirm-amount" class="field-error" aria-live="polite"></span>
+            </div>
+            <div class="form-group form-group-full">
+              <label for="confirm-proof-input">Unggah Bukti Bayar <span class="optional-tag">(Opsional di Mode Demo)</span></label>
+              <input id="confirm-proof-input" type="file" accept="image/png, image/jpeg, image/webp" />
+            </div>
+          </div>
+
+          <div class="modal-footer modal-footer-split">
+            <button id="back-to-checkout-btn" class="btn btn-outline btn-sm" type="button">
+              ← Ubah Data
+            </button>
+            <div class="detail-secondary-actions">
+              <button id="confirm-via-wa-btn" class="btn btn-soft btn-sm" type="button">
+                Konfirmasi via WA
+              </button>
+              <button id="submit-confirm-btn" class="btn btn-primary" type="submit">
+                Kirim Konfirmasi
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Langkah 3: Pesanan Diterima -->
+      <div id="checkout-received-step" class="order-received-box" hidden>
+        <div class="order-status-pill">Menunggu Konfirmasi Pembayaran</div>
+        <h3>Pesanan Diterima</h3>
+        <p>
+          Terima kasih! Data pesanan dan konfirmasi Anda telah kami catat dalam
+          <strong>mode demo</strong>.
+        </p>
+        <div class="payment-instruction-card">
+          <div class="checkout-summary-row">
+            <span>Kode Pesanan</span>
+            <strong id="received-order-id">—</strong>
+          </div>
+          <div class="checkout-summary-row">
+            <span>Paket</span>
+            <strong id="received-plan-name">—</strong>
+          </div>
+          <div class="checkout-summary-row">
+            <span>Status</span>
+            <strong class="status-text-pending">Menunggu Konfirmasi Pembayaran</strong>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="close-received-btn" class="btn btn-primary" type="button">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifikasi Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

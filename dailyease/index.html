@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DailyEase — Manajemen Kehidupan Pribadi &amp; Pengingat Harian Terpadu</title>
+  <meta
+    name="description"
+    content="DailyEase menggabungkan Food Expiry Tracker, Maintenance Reminder, Packing Checklist, Product Care Guide, dan Pickup Reminder dalam satu platform terpadu."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand" aria-label="DailyEase Beranda">
+        <span class="brand-icon" aria-hidden="true">✨</span>
+        <span>DailyEase</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="#masalah-solusi">Masalah &amp; Solusi</a>
+        <a href="#fitur">5 Fitur Utama</a>
+        <a href="#harga">Paket Harga</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="app.html" class="btn btn-primary btn-sm">Buka Aplikasi</a>
+        <button
+          id="navToggle"
+          class="nav-toggle"
+          type="button"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="mobile-menu" aria-label="Menu Seluler">
+      <a href="#masalah-solusi">Masalah &amp; Solusi</a>
+      <a href="#fitur">5 Fitur Utama</a>
+      <a href="#harga">Paket Harga</a>
+      <a href="#faq">FAQ</a>
+      <a href="app.html">Buka Aplikasi DailyEase</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="badge badge-primary">🚀 1 Platform Terpadu untuk Mahasiswa &amp; Pekerja Muda</span>
+          </div>
+          <h1 class="hero-title">
+            Kelola Makanan, Perawatan Barang, &amp; Jadwal Harian dalam <span>Satu Tempat</span>.
+          </h1>
+          <p class="hero-subtitle">
+            Berhenti lupa tanggal kedaluwarsa kulkas, jadwal servis motor, barang bawaan saat
+            bepergian, cara cuci pakaian, hingga jadwal ambil laundry. <strong>DailyEase</strong>
+            menyatukan semuanya dalam Smart Priority Dashboard yang praktis.
+          </p>
+          <div class="hero-ctas">
+            <a href="app.html" class="btn btn-primary">Coba Demo Aplikasi Gratis</a>
+            <a href="#harga" class="btn btn-secondary">Lihat Paket Harga</a>
+          </div>
+          <div class="hero-trust">
+            <span>✅ 5 Fitur Utama Terintegrasi</span>
+            <span>✅ Quick Add &amp; Priority Dashboard</span>
+            <span>✅ Data tersimpan otomatis</span>
+          </div>
+        </div>
+
+        <aside class="hero-preview" aria-label="Cuplikan Smart Priority Dashboard DailyEase">
+          <div class="preview-header">
+            <span class="preview-title">📊 Smart Priority Dashboard</span>
+            <span class="badge badge-safe">4 Prioritas Hari Ini</span>
+          </div>
+          <div class="preview-list">
+            <div class="preview-item">
+              <div>
+                <div class="preview-item-name">🥛 Susu UHT Full Cream</div>
+                <div class="preview-item-meta">Food Expiry Tracker</div>
+              </div>
+              <span class="badge badge-warn">Segera Kedaluwarsa (H-1)</span>
+            </div>
+            <div class="preview-item">
+              <div>
+                <div class="preview-item-name">🛵 Servis &amp; Ganti Oli Motor</div>
+                <div class="preview-item-meta">Maintenance Reminder</div>
+              </div>
+              <span class="badge badge-warn">Jatuh Tempo 2 Hari</span>
+            </div>
+            <div class="preview-item">
+              <div>
+                <div class="preview-item-name">🧺 Ambil Laundry Sepatu</div>
+                <div class="preview-item-meta">Pickup Reminder • Jl. Merdeka</div>
+              </div>
+              <span class="badge badge-primary">Siap Diambil</span>
+            </div>
+            <div class="preview-item">
+              <div>
+                <div class="preview-item-name">🎒 Checklist Kuliah &amp; Magang</div>
+                <div class="preview-item-meta">Packing Checklist</div>
+              </div>
+              <span class="badge badge-safe">4/5 Item Siap</span>
+            </div>
+          </div>
+          <div class="preview-notif">
+            <strong>💡 Nilai Pembeda DailyEase:</strong><br />
+            Bukan sekadar pengingat biasa — menggabungkan pemantauan stok makanan, perawatan barang,
+            daftar persiapan, panduan label perawatan, dan pengingat pengambilan.
+          </div>
+        </aside>
+      </div>
+
+      <div class="container">
+        <div class="metrics-strip">
+          <div class="metric-pill">
+            <strong>5 Fitur Utama</strong>
+            <span>Food, Maintenance, Packing, Care, Pickup</span>
+          </div>
+          <div class="metric-pill">
+            <strong>5 Fitur Pendukung</strong>
+            <span>Priority Dashboard, Quick Add, Overview, Profile, History</span>
+          </div>
+          <div class="metric-pill">
+            <strong>1 Platform</strong>
+            <span>Semua kebutuhan harian terpusat</span>
+          </div>
+          <div class="metric-pill">
+            <strong>100% Web-Based</strong>
+            <span>Ringan, mobile-first, simpan lokal otomatis</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Masalah & Solusi (Tabel 2) -->
+    <section id="masalah-solusi" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Latar Belakang Masalah</span>
+          <h2>5 Masalah Harian yang Diselesaikan DailyEase</h2>
+          <p>
+            Informasi kebutuhan harian sering tersebar di banyak catatan dan kalender yang berbeda.
+            DailyEase memusatkan semuanya agar tidak ada tanggung jawab penting yang terlewat.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-problem">
+            <h3 class="card-title">😩 Masalah Sehari-hari</h3>
+            <ul class="check-list">
+              <li><span>❌</span><span><strong>Lupa tanggal kedaluwarsa makanan</strong> sehingga bahan di kulkas terbuang dan uang belanja boros.</span></li>
+              <li><span>❌</span><span><strong>Lupa jadwal servis berkala / perawatan rutin</strong> barang harian yang memicu kerusakan lebih mahal.</span></li>
+              <li><span>❌</span><span><strong>Tidak paham simbol label perawatan pakaian</strong> sehingga berisiko merusak baju kesayangan.</span></li>
+              <li><span>❌</span><span><strong>Lupa membawa barang penting saat bepergian</strong> (charger, obat, dokumen) karena persiapan mendadak.</span></li>
+              <li><span>❌</span><span><strong>Lupa jadwal &amp; lokasi pengambilan barang/jasa</strong> seperti laundry, paspor, atau hasil reparasi.</span></li>
+            </ul>
+          </article>
+
+          <article class="card card-solution">
+            <h3 class="card-title">✨ Solusi Terpadu DailyEase</h3>
+            <ul class="check-list">
+              <li><span>✅</span><span><strong>Food Expiry Tracker</strong> dengan status Segar, Segera Kedaluwarsa, dan Kedaluwarsa.</span></li>
+              <li><span>✅</span><span><strong>Maintenance Reminder</strong> untuk jadwal, tenggat, dan riwayat perawatan barang.</span></li>
+              <li><span>✅</span><span><strong>Product Care Guide</strong> berisi arti simbol label pakaian &amp; panduan perawatan yang bisa disimpan.</span></li>
+              <li><span>✅</span><span><strong>Packing Checklist</strong> yang bisa dicentang dan digunakan kembali kapan saja.</span></li>
+              <li><span>✅</span><span><strong>Pickup Reminder</strong> lengkap dengan lokasi, tanggal, jam, dan status pengambilan.</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Fitur Utama + Fitur Pendukung -->
+    <section id="fitur" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Fitur Lengkap</span>
+          <h2>5 Fitur Utama &amp; Fitur Pendukung</h2>
+          <p>
+            Klik fitur mana saja di bawah ini untuk langsung mencoba prototipe interaktifnya di
+            aplikasi web DailyEase.
+          </p>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 24px;">
+          <article class="card">
+            <div class="feature-icon" aria-hidden="true">🥬</div>
+            <h3 class="card-title">1. Food Expiry Tracker</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">
+              Pantau tanggal kedaluwarsa makanan berdasarkan kategori dengan status otomatis
+              (Segar, Segera Kedaluwarsa, Kedaluwarsa).
+            </p>
+            <a href="app.html#food" class="btn btn-outline-primary btn-sm">Coba Food Expiry →</a>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon" aria-hidden="true">🛠️</div>
+            <h3 class="card-title">2. Maintenance Reminder</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">
+              Jadwalkan perawatan rutin barang pribadi &amp; rumah tangga, pantau tenggat, dan
+              catat riwayat servis yang sudah dilakukan.
+            </p>
+            <a href="app.html#maintenance" class="btn btn-outline-primary btn-sm">Coba Maintenance →</a>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon" aria-hidden="true">🎒</div>
+            <h3 class="card-title">3. Packing Checklist</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">
+              Buat daftar barang bawaan sesuai tujuan perjalanan atau kegiatan, centang saat
+              dikemas, dan gunakan ulang daftarnya.
+            </p>
+            <a href="app.html#packing" class="btn btn-outline-primary btn-sm">Coba Checklist →</a>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon" aria-hidden="true">👕</div>
+            <h3 class="card-title">4. Product Care Guide</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">
+              Telusuri arti simbol label pakaian dan panduan perawatan barang berdasarkan kategori,
+              lalu simpan panduan favoritmu.
+            </p>
+            <a href="app.html#care" class="btn btn-outline-primary btn-sm">Lihat Care Guide →</a>
+          </article>
+
+          <article class="card">
+            <div class="feature-icon" aria-hidden="true">📦</div>
+            <h3 class="card-title">5. Pickup Reminder</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">
+              Catat jadwal &amp; lokasi pengambilan laundry, paspor, atau servis elektronik beserta
+              status pengambilannya.
+            </p>
+            <a href="app.html#pickup" class="btn btn-outline-primary btn-sm">Coba Pickup →</a>
+          </article>
+
+          <article class="card" style="background: var(--primary-soft); border-color: var(--primary-light);">
+            <div class="feature-icon" style="background: #fff;" aria-hidden="true">⚡</div>
+            <h3 class="card-title">Fitur Pendukung Lengkap</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem;">
+              Dilengkapi <strong>Smart Priority Dashboard</strong>, <strong>Quick Add</strong>,
+              <strong>Weekly Life Overview</strong>, <strong>Digital Item Profile</strong>, dan
+              <strong>Archive &amp; History</strong>.
+            </p>
+            <a href="app.html#dashboard" class="btn btn-primary btn-sm">Buka Dashboard →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="harga" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Langganan SaaS</span>
+          <h2>Pilih Paket DailyEase</h2>
+          <p>
+            Mulai dari paket gratis untuk penggunaan pribadi atau pilih paket berlangganan dengan
+            pengingat otomatis &amp; fitur kolaborasi.
+          </p>
+        </div>
+
+        <div class="billing-toggle-wrap">
+          <span>Bulanan</span>
+          <button
+            id="billingToggle"
+            class="toggle-switch"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Ubah siklus tagihan ke tahunan"
+          >
+            <span class="toggle-knob"></span>
+          </button>
+          <span>Tahunan <span class="badge badge-safe">Hemat 20%</span></span>
+        </div>
+
+        <div id="pricingGrid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-primary">Pertanyaan Umum</span>
+          <h2>FAQ Seputar DailyEase</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-question" type="button">
+              <span>Apa bedanya DailyEase dengan aplikasi pengingat biasa?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Aplikasi pengingat biasa hanya mencatat agenda jadwal. DailyEase menggabungkan
+              pemantauan kedaluwarsa makanan, jadwal perawatan barang, checklist persiapan perjalanan,
+              panduan simbol perawatan produk, dan pengingat pengambilan jasa dalam satu dashboard
+              prioritas.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Apakah prototipe aplikasi DailyEase sudah bisa dicoba langsung?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Ya! Klik tombol <strong>Buka Aplikasi</strong> untuk mencoba seluruh 8 bagian
+              (Dashboard, Food Expiry, Maintenance, Packing Checklist, Product Care, Pickup
+              Reminder, Item Profile, dan History) secara interaktif dengan penyimpanan lokal di
+              browser.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" type="button">
+              <span>Bagaimana cara kerja checkout paket berbayar di website ini?</span>
+              <span>+</span>
+            </button>
+            <div class="faq-answer">
+              Halaman checkout berjalan dalam <strong>Mode Demo — Bukan Pembayaran Sungguhan</strong>
+              dengan alur ringkasan pesanan, form data pembeli, instruksi transfer/QRIS, konfirmasi
+              bukti bayar, dan status akhir <em>Menunggu Konfirmasi Pembayaran</em>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="color: #fff; margin-bottom: 10px;">
+            <span class="brand-icon" aria-hidden="true">✨</span>
+            <span>DailyEase</span>
+          </div>
+          <p style="margin: 0; max-width: 360px; color: #94a3b8;">
+            Aplikasi manajemen kehidupan pribadi terpadu untuk membantu mahasiswa, pekerja muda, dan
+            rumah tangga mengelola kebutuhan harian dengan lebih rapi.
+          </p>
+        </div>
+
+        <div>
+          <strong style="color: #fff; display: block; margin-bottom: 10px;">Navigasi</strong>
+          <div style="display: flex; flex-direction: column; gap: 6px; color: #94a3b8;">
+            <a href="#masalah-solusi">Masalah &amp; Solusi</a>
+            <a href="#fitur">5 Fitur Utama</a>
+            <a href="#harga">Paket Harga</a>
+            <a href="app.html">Buka Aplikasi Web</a>
+          </div>
+        </div>
+
+        <div>
+          <strong style="color: #fff; display: block; margin-bottom: 10px;">Mulai Sekarang</strong>
+          <div style="display: flex; flex-direction: column; gap: 6px; color: #94a3b8;">
+            <a href="checkout.html?plan=gratis&billing=bulanan">Paket Gratis / Starter</a>
+            <a href="checkout.html?plan=mahasiswa&billing=bulanan">Paket Mahasiswa</a>
+            <a href="checkout.html?plan=keluarga&billing=bulanan">Paket Keluarga</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="yearNow"></span> DailyEase. Tugas Lab Pemrograman.</span>
+        <span>Built with HTML, CSS &amp; Vanilla JavaScript.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/plans.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>

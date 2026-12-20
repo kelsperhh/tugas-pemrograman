@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout Langganan — ReceiptBox</title>
+  <meta
+    name="description"
+    content="Checkout manual langganan SaaS ReceiptBox (Mode Demo — Bukan Pembayaran Sungguhan)."
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="checkout-body">
+  <!-- Honest Demo Disclaimer Banner -->
+  <div class="demo-banner" role="status">
+    <span>Mode Demo — Bukan Pembayaran Sungguhan. Tidak ada transaksi uang asli yang diproses dan nomor rekening/QRIS menggunakan placeholder.</span>
+  </div>
+
+  <!-- Topbar -->
+  <header class="topbar checkout-topbar">
+    <div class="checkout-container checkout-topbar-inner">
+      <a href="index.html" class="brand" aria-label="Kembali ke Dashboard ReceiptBox">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 3h16v18l-2.5-1.5L15 21l-3-1.5L9 21l-2.5-1.5L4 21V3z" />
+            <path d="M8 8h8" />
+            <path d="M8 12h8" />
+            <path d="M8 16h5" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong style="color: var(--navy-900);">ReceiptBox</strong>
+          <small style="color: var(--text-light);">Checkout Manual SaaS (Demo)</small>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="index.html#insight" class="btn btn-ghost btn-sm">Lihat Insight</a>
+        <a href="index.html#harga" class="btn btn-secondary btn-sm">← Kembali ke Paket</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="checkout-container checkout-main">
+    <!-- 4-Step Progress Stepper -->
+    <div class="stepper" aria-label="Tahapan Checkout Manual">
+      <div id="pill-step-1" class="step-pill active">1. Pilih Paket &amp; Data</div>
+      <div id="pill-step-2" class="step-pill">2. Instruksi Bayar</div>
+      <div id="pill-step-3" class="step-pill">3. Konfirmasi Bukti</div>
+      <div id="pill-step-4" class="step-pill">4. Pesanan Diterima</div>
+    </div>
+
+    <div class="checkout-grid">
+      <!-- Main Step Content -->
+      <div>
+        <!-- STEP 1: Pilih Paket & Data Pembeli -->
+        <section id="step1" class="panel">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title" style="font-size: 1.25rem;">Data Pembeli &amp; Pilihan Paket SaaS</h1>
+              <p class="panel-subtitle">
+                Lengkapi informasi pemesan untuk melanjutkan ke instruksi pembayaran manual.
+              </p>
+            </div>
+          </div>
+
+          <form id="buyerForm" class="receipt-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="planSelect">Paket Langganan <span class="req">*</span></label>
+                <select id="planSelect" class="form-control">
+                  <option value="gratis">Paket Gratis (Starter)</option>
+                  <option value="pro">Paket Pro (Personal)</option>
+                  <option value="bisnis">Paket Bisnis / Keluarga</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="billingSelect">Siklus Tagihan <span class="req">*</span></label>
+                <select id="billingSelect" class="form-control">
+                  <option value="bulanan">Bulanan</option>
+                  <option value="tahunan">Tahunan (Hemat 20%)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="buyerName">Nama Lengkap <span class="req">*</span></label>
+              <input
+                id="buyerName"
+                type="text"
+                class="form-control"
+                placeholder="Contoh: Rika Amelia"
+                maxlength="80"
+                required
+              />
+              <div class="field-hint">Hanya huruf dan spasi.</div>
+              <div id="errBuyerName" class="field-error hidden"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="buyerEmail">Alamat Email <span class="req">*</span></label>
+                <input
+                  id="buyerEmail"
+                  type="email"
+                  class="form-control"
+                  placeholder="nama@email.com"
+                  maxlength="100"
+                  required
+                />
+                <div id="errBuyerEmail" class="field-error hidden"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="buyerWhatsapp">Nomor WhatsApp <span class="req">*</span></label>
+                <input
+                  id="buyerWhatsapp"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  class="form-control"
+                  placeholder="081234567890"
+                  maxlength="15"
+                  required
+                />
+                <div class="field-hint">Hanya angka (0–9).</div>
+                <div id="errBuyerWhatsapp" class="field-error hidden"></div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              Lanjut ke Instruksi Pembayaran →
+            </button>
+          </form>
+        </section>
+
+        <!-- STEP 2: Instruksi Pembayaran Manual -->
+        <section id="step2" class="panel hidden">
+          <div class="panel-header">
+            <div>
+              <span class="status-badge status-expiring">Mode Demo &bull; Placeholder Resmi Tim</span>
+              <h2 class="panel-title" style="margin-top: 8px; font-size: 1.25rem;">Instruksi Pembayaran Manual</h2>
+              <p class="panel-subtitle">
+                ID Pesanan: <strong id="orderIdDisplay">-</strong>. Pilih metode transfer atau QRIS di bawah ini.
+              </p>
+            </div>
+          </div>
+
+          <div class="payment-tabs" role="tablist">
+            <button id="tabBank" type="button" class="payment-tab active" role="tab" aria-selected="true">
+              Transfer Bank
+            </button>
+            <button id="tabQris" type="button" class="payment-tab" role="tab" aria-selected="false">
+              QRIS
+            </button>
+          </div>
+
+          <!-- Transfer Bank Panel -->
+          <div id="panelBank" class="placeholder-box">
+            <p class="placeholder-title">Detail Rekening Tujuan Tim (Placeholder)</p>
+            <div class="placeholder-row"><span>Bank</span><code class="placeholder-code">[REKENING]</code></div>
+            <div class="placeholder-row"><span>Nomor Rekening</span><code class="placeholder-code">[REKENING]</code></div>
+            <div class="placeholder-row"><span>Atas Nama</span><code class="placeholder-code">[REKENING]</code></div>
+            <div class="placeholder-row"><span>Nominal Pembayaran</span><strong id="bankAmountDisplay">Rp 0</strong></div>
+          </div>
+
+          <!-- QRIS Panel -->
+          <div id="panelQris" class="placeholder-box hidden">
+            <div class="qris-demo-card" aria-label="QRIS Demo — Bukan Pembayaran Sungguhan">
+              <div class="qris-demo-header">
+                <span class="qris-demo-logo">QRIS <small>DEMO</small></span>
+                <span class="status-badge status-expiring">Mode Demo</span>
+              </div>
+              <div class="qris-demo-merchant">
+                <strong>ReceiptBox SaaS (MODE DEMO)</strong>
+                <span>NMID: <code class="placeholder-code">[QRIS]</code></span>
+              </div>
+
+              <div class="qris-svg-wrap">
+                <svg class="qris-demo-svg" viewBox="0 0 210 210" role="img" aria-label="Ilustrasi QRIS Demo — Tidak Untuk Pembayaran Asli">
+                  <rect width="210" height="210" rx="10" fill="#ffffff" />
+                  <!-- Finder patterns -->
+                  <rect x="14" y="14" width="54" height="54" rx="4" fill="#0f213b" />
+                  <rect x="22" y="22" width="38" height="38" rx="2" fill="#ffffff" />
+                  <rect x="30" y="30" width="22" height="22" rx="2" fill="#0f213b" />
+
+                  <rect x="142" y="14" width="54" height="54" rx="4" fill="#0f213b" />
+                  <rect x="150" y="22" width="38" height="38" rx="2" fill="#ffffff" />
+                  <rect x="158" y="30" width="22" height="22" rx="2" fill="#0f213b" />
+
+                  <rect x="14" y="142" width="54" height="54" rx="4" fill="#0f213b" />
+                  <rect x="22" y="150" width="38" height="38" rx="2" fill="#ffffff" />
+                  <rect x="30" y="158" width="22" height="22" rx="2" fill="#0f213b" />
+
+                  <!-- Illustrative non-scannable demo modules -->
+                  <g fill="#173054">
+                    <rect x="78" y="18" width="10" height="10" />
+                    <rect x="98" y="18" width="10" height="10" />
+                    <rect x="118" y="18" width="10" height="10" />
+                    <rect x="88" y="34" width="10" height="10" />
+                    <rect x="108" y="34" width="10" height="10" />
+                    <rect x="78" y="50" width="20" height="10" />
+                    <rect x="118" y="50" width="10" height="10" />
+
+                    <rect x="18" y="78" width="10" height="10" />
+                    <rect x="38" y="78" width="10" height="10" />
+                    <rect x="58" y="78" width="10" height="10" />
+                    <rect x="18" y="98" width="20" height="10" />
+                    <rect x="48" y="98" width="10" height="10" />
+                    <rect x="28" y="118" width="10" height="10" />
+                    <rect x="48" y="118" width="20" height="10" />
+
+                    <rect x="142" y="78" width="10" height="10" />
+                    <rect x="162" y="78" width="20" height="10" />
+                    <rect x="142" y="98" width="10" height="20" />
+                    <rect x="162" y="98" width="10" height="10" />
+                    <rect x="182" y="98" width="10" height="20" />
+                    <rect x="152" y="118" width="20" height="10" />
+
+                    <rect x="78" y="142" width="10" height="20" />
+                    <rect x="98" y="142" width="20" height="10" />
+                    <rect x="128" y="142" width="10" height="10" />
+                    <rect x="148" y="142" width="10" height="10" />
+                    <rect x="172" y="142" width="20" height="10" />
+                    <rect x="88" y="162" width="20" height="10" />
+                    <rect x="118" y="162" width="10" height="20" />
+                    <rect x="142" y="162" width="20" height="10" />
+                    <rect x="172" y="162" width="10" height="20" />
+                    <rect x="78" y="182" width="30" height="10" />
+                    <rect x="138" y="182" width="10" height="10" />
+                    <rect x="158" y="182" width="20" height="10" />
+                  </g>
+
+                  <!-- Center DEMO watermark badge -->
+                  <rect x="52" y="84" width="106" height="42" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
+                  <text x="105" y="103" text-anchor="middle" fill="#92400e" font-family="Arial, sans-serif" font-size="11" font-weight="800">[QRIS DEMO]</text>
+                  <text x="105" y="117" text-anchor="middle" fill="#92400e" font-family="Arial, sans-serif" font-size="8.5" font-weight="700">BUKAN ASLI</text>
+                </svg>
+              </div>
+
+              <div class="qris-demo-warning">
+                Ilustrasi QRIS untuk keperluan demo tugas — <strong>bukan pembayaran sungguhan</strong> dan tidak dapat di-scan untuk transfer uang asli.
+              </div>
+            </div>
+
+            <div class="placeholder-row" style="margin-top: 12px;">
+              <span>ID Pesanan</span>
+              <strong id="qrisOrderIdDisplay">-</strong>
+            </div>
+            <div class="placeholder-row">
+              <span>Nominal Pembayaran</span>
+              <strong id="qrisAmountDisplay">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="checkout-nav-actions">
+            <button id="backToStep1Btn" type="button" class="btn btn-secondary">← Ubah Data</button>
+            <button id="toStep3Btn" type="button" class="btn btn-primary">Saya Sudah Transfer →</button>
+          </div>
+        </section>
+
+        <!-- STEP 3: Konfirmasi Bukti Pembayaran -->
+        <section id="step3" class="panel hidden">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" style="font-size: 1.25rem;">Konfirmasi Bukti Pembayaran</h2>
+              <p class="panel-subtitle">
+                Unggah bukti transfer (opsional pada mode demo) atau catat detail transfer, lalu kirim pesanan untuk verifikasi manual tim.
+              </p>
+            </div>
+          </div>
+
+          <form id="proofForm" class="receipt-form" novalidate>
+            <div class="form-group">
+              <label for="proofFile">Upload Bukti Transfer <span class="label-hint">(JPG, PNG, WEBP &bull; Maks. 2 MB)</span></label>
+              <input
+                id="proofFile"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                class="form-control"
+              />
+              <div id="proofFileInfo" class="field-hint">Belum ada file dipilih.</div>
+              <div id="errProofFile" class="field-error hidden"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="proofNote">Catatan / Nomor Referensi Transfer</label>
+              <textarea
+                id="proofNote"
+                rows="3"
+                class="form-control"
+                placeholder="Contoh: Transfer dari rekening a.n. Rika pukul 13:15 WIB"
+                maxlength="300"
+              ></textarea>
+            </div>
+
+            <div class="checkout-alert-box">
+              <strong>Konfirmasi Opsional via WhatsApp:</strong>
+              <span>Anda juga dapat mengirim format konfirmasi langsung ke WhatsApp tim setelah atau sebelum menekan tombol konfirmasi.</span>
+              <a id="waConfirmBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="margin-top: 8px;">
+                Kirim Konfirmasi via WhatsApp
+              </a>
+            </div>
+
+            <div class="checkout-nav-actions">
+              <button id="backToStep2Btn" type="button" class="btn btn-secondary">← Kembali ke Instruksi</button>
+              <button type="submit" class="btn btn-primary">Kirim Konfirmasi Pembayaran →</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STEP 4: Pesanan Diterima (Honest Pending Status) -->
+        <section id="step4" class="panel hidden">
+          <div class="success-banner">
+            <span class="status-badge status-expiring">Menunggu Konfirmasi Pembayaran</span>
+            <h2 class="panel-title" style="margin-top: 10px; font-size: 1.35rem;">Pesanan Diterima (Mode Demo)</h2>
+            <p class="panel-subtitle">
+              Terima kasih! Data pesanan Anda telah dicatat pada sistem lokal dan Insight ReceiptBox. Status pesanan saat ini adalah <strong>Menunggu Konfirmasi Pembayaran</strong> (bukan lunas otomatis).
+            </p>
+          </div>
+
+          <dl class="detail-dl" style="margin-top: 18px;">
+            <div class="detail-row">
+              <dt>ID Pesanan</dt>
+              <dd id="doneOrderId">-</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Status Pembayaran</dt>
+              <dd><span class="status-badge status-expiring">Menunggu Konfirmasi Pembayaran</span></dd>
+            </div>
+            <div class="detail-row">
+              <dt>Nama Pemesan</dt>
+              <dd id="doneBuyerName">-</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Paket Dipilih</dt>
+              <dd id="donePlan">-</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Nominal Tagihan</dt>
+              <dd id="doneAmount" class="detail-price">-</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Metode Pembayaran</dt>
+              <dd id="doneMethod">-</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Bukti / Catatan</dt>
+              <dd id="doneProof">-</dd>
+            </div>
+          </dl>
+
+          <div class="checkout-nav-actions" style="margin-top: 20px;">
+            <a href="index.html#insight" class="btn btn-secondary">Lihat Data di Panel Insight</a>
+            <a href="index.html" class="btn btn-primary">Kembali ke Dashboard ReceiptBox</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sticky Order Summary -->
+      <aside class="panel checkout-summary" aria-label="Ringkasan Pesanan">
+        <span class="status-badge status-info">Ringkasan Pesanan</span>
+        <h2 id="summaryPlanName" class="panel-title" style="margin-top: 10px;">Paket Pro (Personal)</h2>
+        <p class="panel-subtitle">Siklus: <strong id="summaryBilling">Bulanan</strong></p>
+
+        <div class="summary-price-box">
+          <span>Total Tagihan</span>
+          <strong id="summaryPrice">Rp 19.000</strong>
+        </div>
+
+        <ul id="summaryFeatures" class="summary-features"></ul>
+
+        <div class="summary-note">
+          Mode Demo — Tidak ada pembayaran sungguhan yang diproses. Status akhir pesanan adalah <strong>Menunggu Konfirmasi Pembayaran</strong>.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/plans.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

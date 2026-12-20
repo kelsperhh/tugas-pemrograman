@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatToCook — Food &amp; Recipe Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand" aria-label="WhatToCook Beranda">
+        <span class="brand-icon" aria-hidden="true">🍳</span>
+        <div>
+          <span class="brand-name">WhatToCook</span>
+          <span class="brand-tag">Zero-Waste Recipe Finder</span>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="#pricing" class="btn btn-ghost">✨ Paket Pro</a>
+        <button id="open-insight-btn" class="btn btn-ghost" type="button">
+          <span>📊 Insight</span>
+        </button>
+        <button id="open-favorites-btn" class="btn btn-ghost" type="button">
+          <span>❤️ Favorit</span>
+          <span id="favorites-count" class="badge-pill">0</span>
+        </button>
+        <button id="open-shopping-btn" class="btn btn-secondary" type="button">
+          <span>🛒 Daftar Belanja</span>
+          <span id="shopping-count" class="badge-pill">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero & Ingredient Input Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="dot"></span>
+            Kurangi Makanan Terbuang, Masak dari yang Ada
+          </div>
+          <h1>Punya bahan apa di kulkas hari ini?</h1>
+          <p class="hero-subtitle">
+            Masukkan bahan makanan yang tersisa di dapurmu. WhatToCook akan mencarikan
+            rekomendasi menu paling cocok lengkap dengan resep sederhana dan daftar bahan yang
+            masih perlu kamu siapkan.
+          </p>
+
+          <!-- Preset demo buttons -->
+          <div class="presets-row">
+            <span class="presets-label">Coba cepat:</span>
+            <button type="button" class="preset-btn" data-preset="kos">
+              🏠 Isi Kulkas Anak Kos
+            </button>
+            <button type="button" class="preset-btn" data-preset="sarapan">
+              ☀️ Sisa Bahan Sarapan
+            </button>
+            <button type="button" class="preset-btn" data-preset="sayur">
+              🥬 Stok Sayur &amp; Lauk
+            </button>
+          </div>
+        </div>
+
+        <!-- Pantry Input Card -->
+        <div class="pantry-card" aria-label="Input Bahan Makanan">
+          <div class="pantry-header">
+            <h2>🧺 Bahan di Dapur Kamu</h2>
+            <button id="clear-ingredients-btn" class="text-btn" type="button" hidden>
+              Reset semua
+            </button>
+          </div>
+
+          <form id="ingredient-form" class="ingredient-form" autocomplete="off">
+            <div class="input-wrapper">
+              <input
+                id="ingredient-input"
+                type="text"
+                placeholder="Ketik bahan (huruf saja, misal: telur, nasi, tahu)..."
+                aria-label="Masukkan nama bahan makanan (hanya huruf)"
+              />
+              <ul id="suggestions-list" class="suggestions-list" hidden></ul>
+            </div>
+            <button type="submit" class="btn btn-primary">Tambah</button>
+          </form>
+          <p id="ingredient-validation-msg" class="validation-msg" role="alert" hidden></p>
+          <p class="input-hint">
+            Tip: Hanya menerima <strong>huruf &amp; koma</strong>, misalnya <code>telur, nasi, kecap manis</code>
+          </p>
+
+          <!-- Selected Ingredients Tags -->
+          <div id="selected-ingredients" class="selected-tags" aria-live="polite">
+            <p class="empty-tags">Belum ada bahan dipilih. Klik bahan populer di bawah atau ketik sendiri.</p>
+          </div>
+
+          <!-- Quick Add Popular Ingredients -->
+          <div class="quick-ingredients">
+            <span class="quick-label">Bahan Populer:</span>
+            <div id="quick-chips" class="quick-chips"></div>
+          </div>
+
+          <!-- Zero Waste Summary Bar -->
+          <div id="waste-banner" class="waste-banner" hidden>
+            <span class="waste-icon">🌱</span>
+            <p id="waste-message"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Controls -->
+    <section class="controls-section">
+      <div class="container">
+        <div class="controls-bar">
+          <!-- Category Tabs -->
+          <div class="category-tabs" role="tablist" aria-label="Kategori Makanan">
+            <button type="button" class="cat-tab active" data-category="Semua">Semua</button>
+            <button type="button" class="cat-tab" data-category="Sarapan">☀️ Sarapan</button>
+            <button type="button" class="cat-tab" data-category="Makan Utama">🍛 Makan Utama</button>
+            <button type="button" class="cat-tab" data-category="Sup & Berkuah">🍲 Sup &amp; Berkuah</button>
+            <button type="button" class="cat-tab" data-category="Camilan">🥟 Camilan</button>
+            <button type="button" class="cat-tab" data-category="Minuman & Dessert">🍌 Minuman &amp; Dessert</button>
+          </div>
+
+          <!-- Secondary Filters -->
+          <div class="secondary-controls">
+            <div class="search-box">
+              <span aria-hidden="true">🔍</span>
+              <input
+                id="recipe-search"
+                type="search"
+                placeholder="Cari menu (huruf saja)..."
+                aria-label="Cari nama menu (hanya huruf)"
+              />
+            </div>
+
+            <div class="number-box">
+              <span aria-hidden="true">⏱</span>
+              <input
+                id="max-time-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="3"
+                placeholder="Maks menit (angka)"
+                aria-label="Maksimal waktu masak dalam menit (hanya angka)"
+              />
+            </div>
+
+            <select id="category-select" aria-label="Dropdown kategori makanan">
+              <option value="Semua">Kategori: Semua</option>
+              <option value="Sarapan">Kategori: Sarapan</option>
+              <option value="Makan Utama">Kategori: Makan Utama</option>
+              <option value="Sup & Berkuah">Kategori: Sup &amp; Berkuah</option>
+              <option value="Camilan">Kategori: Camilan</option>
+              <option value="Minuman & Dessert">Kategori: Minuman &amp; Dessert</option>
+            </select>
+
+            <select id="match-filter" aria-label="Dropdown filter kecocokan bahan">
+              <option value="all">Semua Kecocokan</option>
+              <option value="ready">Siap Masak (100%)</option>
+              <option value="almost">Kurang &le; 2 Bahan</option>
+            </select>
+
+            <select id="sort-select" aria-label="Dropdown urutan menu">
+              <option value="best">Urut: Paling Cocok</option>
+              <option value="fastest">Urut: Paling Cepat</option>
+              <option value="az">Urut: Nama A–Z</option>
+            </select>
+          </div>
+        </div>
+        <p id="filter-validation-msg" class="validation-msg" role="alert" hidden></p>
+
+        <div class="results-meta">
+          <p id="results-summary">Menampilkan semua 18 resep pilihan</p>
+          <label class="toggle-label">
+            <input type="checkbox" id="sort-fast" />
+            <span>Prioritaskan masak cepat (&le; 15 menit)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recipe Grid -->
+    <section class="recipes-section">
+      <div class="container">
+        <div id="recipes-grid" class="recipes-grid"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-illustration">🥗</div>
+          <h3>Belum ada menu yang pas</h3>
+          <p>
+            Coba kurangi filter kategori, pilih opsi <strong>Semua Kecocokan</strong>, atau
+            tambahkan bahan lain yang ada di dapurmu.
+          </p>
+          <button id="reset-filters-btn" type="button" class="btn btn-primary">
+            Tampilkan Semua Menu
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SaaS Pricing & Digital Products Section -->
+    <section id="pricing" class="pricing-section">
+      <div class="container">
+        <div class="pricing-header">
+          <div class="demo-pill-inline">⚠️ MODE DEMO — BUKAN PEMBAYARAN SUNGGUHAN</div>
+          <h2>WhatToCook Pro &amp; Produk Digital</h2>
+          <p class="hero-subtitle" style="margin: 0.6rem auto 0; text-align: center;">
+            Upgrade untuk fitur Meal Planner otomatis, ekspor daftar belanja, dan koleksi E-Book
+            resep hemat anak kos. Pilih paket lewat kartu atau dropdown di bawah.
+          </p>
+        </div>
+
+        <div class="quick-plan-bar">
+          <label for="quick-plan-select"><strong>Pilih Paket Cepat (Dropdown):</strong></label>
+          <select id="quick-plan-select" aria-label="Pilih paket SaaS WhatToCook">
+            <option value="pro-monthly">WhatToCook Pro — Bulanan (Rp 15.000 / bln)</option>
+            <option value="ebook-mealprep">E-Book &amp; Template Meal Prep (Rp 25.000)</option>
+            <option value="pro-yearly">WhatToCook Pro — Tahunan (Rp 49.000 / thn)</option>
+          </select>
+          <button type="button" id="quick-plan-pay-btn" class="btn btn-primary">
+            Pesan &amp; Bayar Sekarang →
+          </button>
+        </div>
+
+        <div id="pricing-grid" class="pricing-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>WhatToCook</strong> — Food &amp; Recipe Finder untuk mengurangi sisa bahan makanan
+        di rumah.
+      </p>
+      <p class="footer-sub">Proyek Lab. Pemrograman • Dibuat dengan HTML, CSS &amp; JavaScript</p>
+    </div>
+  </footer>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipe-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button id="close-modal-btn" class="modal-close" type="button" aria-label="Tutup resep">&times;</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Shopping List & Favorites Drawer Modal -->
+  <div id="drawer-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="modal-card drawer-card">
+      <button id="close-drawer-btn" class="modal-close" type="button" aria-label="Tutup panel">&times;</button>
+      <div id="drawer-content"></div>
+    </div>
+  </div>
+
+  <!-- Insight Modal -->
+  <div id="insight-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="insight-title">
+    <div class="modal-card">
+      <button id="close-insight-btn" class="modal-close" type="button" aria-label="Tutup insight">&times;</button>
+      <div id="insight-content"></div>
+    </div>
+  </div>
+
+  <script src="recipes.js"></script>
+  <script src="analytics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
